@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro: Complete Edition</title>
+    <style>
+        :root {
+            --primary: #2563eb; --primary-dark: #1e40af;
+            --danger: #ef4444; --success: #10b981; --warning: #f59e0b;
+            --bg: #f1f5f9; --card: #ffffff;
+            --text-main: #1e293b; --text-muted: #64748b;
+        }
+
+        body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 0; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+
+        .home-fab {
+    position: fixed;
+    bottom: 110px; /* Sits above the sticky action bars */
+    right: 20px;
+    width: 50px;
+    height: 50px;
+    background: #1e293b;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    z-index: 9999;
+}
+
+        /* Notifications */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; pointer-events: none; }
+        .toast { background: #1e293b; color: white; padding: 12px 24px; border-radius: 12px; margin-bottom: 10px; box-shadow: 0 10px 15px rgba(0,0,0,0.2); animation: slideIn 0.3s ease-out forwards; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Search & Hints */
+        .search-container { position: relative; margin-bottom: 20px; display: flex; align-items: center; }
+        .search-input { width: 100%; padding: 14px 45px 14px 20px; border-radius: 12px; border: 1px solid #cbd5e1; font-size: 16px; box-sizing: border-box; }
+        .clear-btn { position: absolute; right: 15px; background: #e2e8f0; color: #64748b; width: 24px; height: 24px; border-radius: 50%; display: none; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; }
+        .hints { position: absolute; width: 100%; background: white; border-radius: 8px; box-shadow: 0 10px 15px rgba(0,0,0,0.1); top: 55px; z-index: 50; display: none; border: 1px solid #e2e8f0; }
+        .hint-item { padding: 12px 20px; cursor: pointer; border-bottom: 1px solid #f1f5f9; }
+
+        /* Tag Rows */
+        .header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .stats-pill { background: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 99px; font-size: 0.85rem; font-weight: 600; }
+        .tag-row { background: var(--card); padding: 12px 18px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .tag-title { font-weight: 700; text-transform: uppercase; color: var(--primary); }
+
+        /* Modals */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 100; padding: 15px; }
+        .modal-content { background: white; width: 100%; max-width: 550px; padding: 25px; border-radius: 16px; box-sizing: border-box; max-height: 90vh; display: flex; flex-direction: column; }
+        .modal-body { overflow-y: auto; flex: 1; margin: 15px 0; border: 1px solid #f1f5f9; border-radius: 8px; }
+        .modal-input { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 16px; margin-top: 5px; }
+        .trigger-input { background: #f8fafc; cursor: pointer; border: 2px dashed #cbd5e1; }
+
+        /* Hymn List in Modal */
+        .hymn-item { display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; }
+        .hymn-item input { width: 18px; height: 18px; margin-right: 12px; }
+        .hymn-no { font-weight: 800; color: var(--primary); margin-right: 8px; }
+
+        /* Buttons & Pagination */
+        button { cursor: pointer; border: none; font-weight: 600; border-radius: 8px; transition: 0.2s; }
+        .btn-main { background: var(--primary); color: white; padding: 14px; width: 100%; margin-bottom: 20px; }
+        .btn-view { background: #f1f5f9; color: var(--primary); padding: 8px 16px; font-size: 0.85rem; }
+        .pagination { display: flex; justify-content: center; gap: 8px; margin-top: 20px; padding-bottom: 40px; }
+        .page-btn { padding: 8px 14px; background: white; border: 1px solid #cbd5e1; border-radius: 6px; }
+        .page-btn.active { background: var(--primary); color: white; }
+    </style>
+</head>
+<body onclick="Manager.closeHints()">
+
+<div id="toastContainer"></div>
+
+<div class="container">
+    <div class="header-flex">
+        <h1>🎼 Hymns Pro</h1>
+        <span id="stats" class="stats-pill">No Data</span>
+    </div>
+
+    <div id="uploadZone" class="card" style="text-align: center; border: 2px dashed #cbd5e1; padding: 40px; cursor: pointer;" onclick="document.getElementById('fileInput').click()">
+        <strong>Upload app-data.json to Start</strong>
+        <input type="file" id="fileInput" accept=".json" style="display:none" onchange="Manager.handleFile(event)">
+    </div>
+
+    <div id="mainDashboard" style="display:none">
+        <button class="btn-main" onclick="Manager.openTagModal()">+ Add New Category</button>
+        
+        <div class="search-container" onclick="event.stopPropagation()">
+            <input type="text" id="searchInput" class="search-input" placeholder="Search categories..." oninput="Manager.handleMainSearch(this.value)">
+            <div id="clearSearch" class="clear-btn" onclick="Manager.clearSearch()">&times;</div>
+            <div id="searchHints" class="hints"></div>
+        </div>
+
+        <div id="tagList"></div>
+        <div id="paginationControls" class="pagination"></div>
+
+        <div style="display:flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid #cbd5e1; padding-top: 20px;">
+            <button style="background: #fee2e2; color: #dc2626; padding: 8px 12px;" onclick="Manager.clearData()">Wipe Memory</button>
+            <button style="background: var(--success); color: white; padding: 12px 24px;" onclick="Manager.download()">💾 Export JSON</button>
+        </div>
+    </div>
+</div>
+
+<div id="tagModal" class="modal-overlay">
+    <div class="modal-content">
+        <h2 id="tagModalTitle">Edit Tag</h2>
+        <div style="margin-bottom:15px">
+            <label style="font-size:0.8rem; font-weight:bold;">TITLE</label>
+            <input type="text" id="editTitle" class="modal-input">
+        </div>
+        <div style="margin-bottom:15px">
+            <label style="font-size:0.8rem; font-weight:bold;">PHRASE</label>
+            <input type="text" id="editPhrase" class="modal-input">
+        </div>
+        <div style="margin-bottom:15px">
+            <label style="font-size:0.8rem; font-weight:bold;">HYMN NUMBERS (Click to Select)</label>
+            <input type="text" id="editHymnsDisplay" class="modal-input trigger-input" readonly onclick="Manager.openHymnSelector()">
+        </div>
+        <div style="display:flex; gap: 10px;">
+            <button id="delBtn" style="background:var(--danger); color:white; padding:10px 20px;" onclick="Manager.deleteTag()">Delete</button>
+            <button style="background:var(--success); color:white; flex:1" onclick="Manager.saveTag()">Save Changes</button>
+            <button style="background:#e2e8f0; padding:10px 20px;" onclick="Manager.closeTagModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div id="hymnSelectorModal" class="modal-overlay" style="z-index: 200;">
+    <div class="modal-content">
+        <h2>Select Hymns</h2>
+        <input type="text" id="hymnSearch" class="modal-input" placeholder="Search hymn number or name..." oninput="Manager.renderHymnList(this.value)">
+        <div class="modal-body" id="hymnListArea"></div>
+        <div style="display:flex; justify-content: space-between; align-items: center;">
+            <span id="selectedCount" style="font-weight:bold; color:var(--primary);">0 selected</span>
+            <button style="background:var(--primary); color:white; padding:12px 24px;" onclick="Manager.closeHymnSelector()">Confirm</button>
+        </div>
+    </div>
+</div>
+
+
+ <div style="position: fixed; top:30px; right: 30px;">
+    <a href="Hymns-All-Implementation.html" style="font-size: 14px;">all Hymns</a>
+  </div>
+
+  <a href="hymns-app-screen.html" class="home-fab">🏠</a>
+
+  
+<script>
+    let hymnsObject = { hymns: [], tags: [] };
+    let filteredTags = [];
+    let selectedHymns = [];
+    let currentPage = 1;
+    const itemsPerPage = 20;
+    let editingId = null;
+
+    const Manager = {
+        init() {
+            const saved = localStorage.getItem('hymns_pro_data');
+            if (saved) { hymnsObject = JSON.parse(saved); this.bootApp(); }
+        },
+
+        bootApp() {
+            document.getElementById('uploadZone').style.display = 'none';
+            document.getElementById('mainDashboard').style.display = 'block';
+            filteredTags = [...hymnsObject.tags];
+            this.updateStats();
+            this.render();
+        },
+
+        handleFile(event) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                hymnsObject = JSON.parse(e.target.result);
+                this.persist();
+                this.bootApp();
+                this.notify("Data Loaded", "success");
+            };
+            reader.readAsText(event.target.files[0]);
+        },
+
+        persist() { localStorage.setItem('hymns_pro_data', JSON.stringify(hymnsObject)); },
+
+        notify(msg, type) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.borderLeft = `6px solid ${type === 'success' ? 'var(--success)' : 'var(--danger)'}`;
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        },
+
+        // MAIN SEARCH & HINTS
+        handleMainSearch(val) {
+            const q = val.toLowerCase();
+            const hints = document.getElementById('searchHints');
+            const clear = document.getElementById('clearSearch');
+            
+            clear.style.display = q.length > 0 ? 'flex' : 'none';
+            
+            if (q.length > 0) {
+                const matches = hymnsObject.tags.filter(t => t.title.includes(q)).slice(0, 5);
+                if (matches.length > 0) {
+                    hints.innerHTML = matches.map(m => `
+                        <div class="hint-item" onclick="Manager.applyHint('${m.title}')">
+                            <strong>${m.title}</strong> <span style="font-size:0.8rem; color:var(--text-muted)">(${m.phrase})</span>
+                        </div>
+                    `).join('');
+                    hints.style.display = 'block';
+                } else { hints.style.display = 'none'; }
+            } else { hints.style.display = 'none'; }
+
+            filteredTags = hymnsObject.tags.filter(t => t.title.includes(q) || t.phrase.toLowerCase().includes(q));
+            currentPage = 1;
+            this.render();
+        },
+
+        applyHint(title) {
+            document.getElementById('searchInput').value = title;
+            this.closeHints();
+            this.handleMainSearch(title);
+        },
+
+        closeHints() { document.getElementById('searchHints').style.display = 'none'; },
+        clearSearch() { document.getElementById('searchInput').value = ''; this.handleMainSearch(''); },
+
+        // RENDER TAG LIST
+        render() {
+            const list = document.getElementById('tagList');
+            const start = (currentPage - 1) * itemsPerPage;
+            const data = filteredTags.slice(start, start + itemsPerPage);
+            
+            list.innerHTML = data.map(tag => `
+                <div class="tag-row">
+                    <div><span class="tag-title">${tag.title}</span> <span style="color:var(--text-muted)">(${tag.phrase})</span></div>
+                    <button class="btn-view" onclick="Manager.openTagModal('${tag.id}')">View</button>
+                </div>
+            `).join('');
+            this.renderPagination();
+        },
+
+        renderPagination() {
+            const total = Math.ceil(filteredTags.length / itemsPerPage);
+            const ctrl = document.getElementById('paginationControls');
+            ctrl.innerHTML = '';
+            if (total <= 1) return;
+            for(let i=1; i<=total; i++) {
+                ctrl.innerHTML += `<button class="page-btn ${i===currentPage?'active':''}" onclick="Manager.setPage(${i})">${i}</button>`;
+            }
+        },
+
+        setPage(p) { currentPage = p; this.render(); window.scrollTo(0,0); },
+
+        // HYMN SELECTOR MODAL
+        openHymnSelector() {
+            document.getElementById('hymnSelectorModal').style.display = 'flex';
+            this.renderHymnList();
+        },
+
+        renderHymnList(query = '') {
+            const area = document.getElementById('hymnListArea');
+            const q = query.toLowerCase();
+            const filtered = hymnsObject.hymns.filter(h => h.number.toString().includes(q) || h.title.toLowerCase().includes(q)).slice(0, 60);
+            
+            area.innerHTML = filtered.map(h => `
+                <label class="hymn-item">
+                    <input type="checkbox" ${selectedHymns.includes(h.number) ? 'checked' : ''} onchange="Manager.toggleHymn(${h.number})">
+                    <div><span class="hymn-no">${h.number}</span> ${h.title}</div>
+                </label>
+            `).join('');
+            document.getElementById('selectedCount').innerText = `${selectedHymns.length} selected`;
+        },
+
+        toggleHymn(n) {
+            if(selectedHymns.includes(n)) selectedHymns = selectedHymns.filter(i => i !== n);
+            else selectedHymns.push(n);
+            document.getElementById('selectedCount').innerText = `${selectedHymns.length} selected`;
+        },
+
+        closeHymnSelector() {
+            document.getElementById('editHymnsDisplay').value = selectedHymns.sort((a,b)=>a-b).join(', ');
+            document.getElementById('hymnSelectorModal').style.display = 'none';
+        },
+
+        // TAG EDITOR MODAL
+        openTagModal(id = null) {
+            editingId = id;
+            const tag = id ? hymnsObject.tags.find(t => t.id === id) : { title:'', phrase:'', items:[] };
+            document.getElementById('tagModalTitle').innerText = id ? "Edit Tag" : "New Tag";
+            document.getElementById('editTitle').value = tag.title;
+            document.getElementById('editPhrase').value = tag.phrase;
+            selectedHymns = [...tag.items];
+            document.getElementById('editHymnsDisplay').value = selectedHymns.join(', ');
+            document.getElementById('tagModal').style.display = 'flex';
+            document.getElementById('delBtn').style.display = id ? 'block' : 'none';
+        },
+
+        saveTag() {
+            const title = document.getElementById('editTitle').value.trim().toLowerCase();
+            const phrase = document.getElementById('editPhrase').value.trim();
+            if(!title) return this.notify("Title required", "error");
+
+            if(hymnsObject.tags.some(t => t.title === title && t.id !== editingId)) return this.notify("Duplicate Title", "error");
+
+            if(editingId) {
+                const tag = hymnsObject.tags.find(t => t.id === editingId);
+                Object.assign(tag, { title, phrase, items: selectedHymns.sort((a,b)=>a-b) });
+                this.notify("Updated", "success");
+            } else {
+                hymnsObject.tags.unshift({ id: `tag-${Date.now()}`, title, phrase, items: selectedHymns.sort((a,b)=>a-b) });
+                this.notify("Created", "success");
+            }
+            this.persist();
+            this.handleMainSearch(document.getElementById('searchInput').value);
+            this.updateStats();
+            this.closeTagModal();
+        },
+
+        deleteTag() {
+            if(confirm("Delete?")) {
+                hymnsObject.tags = hymnsObject.tags.filter(t => t.id !== editingId);
+                this.persist();
+                this.handleMainSearch(document.getElementById('searchInput').value);
+                this.updateStats();
+                this.closeTagModal();
+            }
+        },
+
+        closeTagModal() { document.getElementById('tagModal').style.display = 'none'; },
+        updateStats() { document.getElementById('stats').innerText = `${hymnsObject.tags.length} Tags`; },
+        clearData() { if(confirm("Wipe all?")) { localStorage.clear(); location.reload(); } },
+        download() {
+            const blob = new Blob([JSON.stringify(hymnsObject, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'app-data.json'; a.click();
+        }
+    };
+    window.onload = () => Manager.init();
+</script>
+</body>
+</html>
