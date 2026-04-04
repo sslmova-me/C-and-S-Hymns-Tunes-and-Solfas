@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro - Explore Tags</title>
+    <style>
+        /* OFFLINE DESIGN SYSTEM */
+        :root { 
+            --primary: #2563eb; 
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc; 
+            --white: #ffffff;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --blue-50: #eff6ff;
+            --blue-100: #dbeafe;
+            --blue-600: #2563eb;
+            --red-50: #fef2f2;
+            --red-100: #fee2e2;
+            --red-500: #ef4444;
+            
+            /* System Font Stack */
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg); 
+            font-family: var(--font-main); 
+            margin: 0; 
+            padding: 1rem;
+            color: var(--slate-900);
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @media (min-width: 768px) { body { padding: 2rem; } }
+
+        .max-w-6xl { max-width: 72rem; margin: 0 auto; }
+
+        /* HEADER */
+        header { 
+            display: flex; flex-direction: column; 
+            margin-bottom: 2rem; gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            header { flex-direction: row; align-items: center; justify-content: space-between; }
+        }
+
+        .back-link {
+            color: var(--blue-600); font-size: 0.875rem; font-weight: 700;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 0.5rem;
+            margin-bottom: 0.5rem; transition: transform 0.2s;
+        }
+        .back-link:hover { transform: translateX(4px); }
+
+        h1 { font-size: 2.25rem; font-weight: 900; margin: 0; letter-spacing: -0.05em; }
+        h1 span { color: var(--blue-600); }
+        .sub-header { color: var(--slate-500); font-weight: 500; margin: 0; }
+
+        /* SEARCH INPUT */
+        .search-container { position: relative; }
+        #tagSearch {
+            width: 100%; padding: 1rem 1.5rem; border-radius: 1rem;
+            border: 2px solid var(--slate-200); outline: none; transition: 0.2s;
+            font-size: 1rem; font-weight: 500; background: var(--white);
+        }
+        @media (min-width: 768px) { #tagSearch { width: 20rem; } }
+        #tagSearch:focus { border-color: var(--blue-600); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+
+        /* MAIN GRID */
+        main { display: grid; grid-template-columns: 1fr; gap: 2rem; }
+        @media (min-width: 1024px) {
+            main { grid-template-columns: repeat(12, 1fr); }
+            .col-left { grid-column: span 5; }
+            .col-right { grid-column: span 7; }
+        }
+
+        /* TAG CARDS */
+        .card-box { 
+            background: var(--white); padding: 1.5rem; border-radius: 32px; 
+            border: 1px solid var(--slate-100); box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .section-title { font-weight: 900; color: var(--slate-800); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin: 0; }
+
+        .clear-btn {
+            font-size: 10px; font-weight: 900; color: var(--red-500); border: 1px solid var(--red-100);
+            padding: 6px 16px; border-radius: 9999px; background: none; cursor: pointer; transition: 0.2s;
+        }
+        .clear-btn:hover { background: var(--red-50); }
+
+        .tag-list { max-height: 60vh; overflow-y: auto; padding-right: 0.5rem; }
+
+        .tag-card { 
+            padding: 1rem; border-radius: 1rem; cursor: pointer; background: var(--white);
+            border: 2px solid transparent; border: 1px solid var(--slate-100);
+            display: flex; align-items: center; gap: 1rem; transition: all 0.2s; margin-bottom: 0.5rem;
+        }
+        .tag-card:hover { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .tag-card.selected { border-color: var(--blue-600); background-color: var(--blue-50); }
+
+        .check-box {
+            width: 1.5rem; height: 1.5rem; border-radius: 0.5rem; border: 2px solid var(--slate-200);
+            display: flex; align-items: center; justify-content: center; transition: 0.2s;
+        }
+        .tag-card.selected .check-box { background: var(--blue-600); border-color: var(--blue-600); transform: rotate(90deg); }
+
+        .tag-info { flex: 1; }
+        .tag-name { font-weight: 700; color: var(--slate-800); font-size: 0.875rem; text-transform: uppercase; line-height: 1; }
+        .tag-phrase { font-size: 10px; color: var(--slate-400); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+        .tag-count { font-size: 10px; font-weight: 900; color: var(--slate-300); }
+        .selected .tag-count { color: var(--blue-600); }
+
+        /* RESULTS PANE */
+        @media (max-width: 1023px) {
+            #resultsPane {
+                position: fixed; inset: 0; background: var(--bg); z-index: 100;
+                transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                padding: 1.25rem; overflow-y: auto;
+            }
+            #resultsPane.active { transform: translateX(0); }
+        }
+
+        .close-mobile-btn {
+            display: none; width: 100%; align-items: center; gap: 0.5rem; color: var(--blue-600);
+            font-weight: 900; font-size: 0.75rem; margin-bottom: 2rem; background: var(--white);
+            padding: 0.75rem 1.5rem; border-radius: 1rem; border: 1px solid var(--slate-100); cursor: pointer;
+        }
+        @media (max-width: 1023px) { .close-mobile-btn { display: flex; } }
+
+        /* RESULTS HEADER */
+        .results-header-box { background: var(--white); padding: 1.5rem; border-radius: 32px; border: 1px solid var(--slate-100); margin-bottom: 1.5rem; }
+        .results-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+        .results-label { font-size: 10px; font-weight: 900; color: var(--slate-400); text-transform: uppercase; letter-spacing: 2px; }
+        .results-title { font-size: 1.875rem; font-weight: 900; color: var(--slate-900); }
+        .search-icon-box { width: 3rem; height: 3rem; background: var(--blue-600); color: white; border-radius: 1rem; display: flex; align-items: center; justify-content: center; }
+
+        .pill-container { display: flex; flex-wrap: wrap; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--slate-50); }
+        .pill { 
+            display: flex; align-items: center; gap: 0.5rem; background: var(--slate-100); 
+            color: var(--slate-700); px-3; padding: 0.375rem 0.75rem; border-radius: 0.75rem; 
+            font-size: 10px; font-weight: 900; text-transform: uppercase; border: 1px solid var(--slate-200);
+        }
+        .pill button { background: none; border: none; padding: 0; color: inherit; cursor: pointer; display: flex; align-items: center; }
+        .pill button:hover { color: var(--red-500); }
+
+        /* HYMN ITEMS */
+        .hymn-card {
+            background: var(--white); padding: 1.5rem; border-radius: 32px; border: 1px solid var(--slate-100);
+            display: flex; align-items: center; gap: 1.5rem; transition: 0.2s; margin-bottom: 0.75rem;
+        }
+        .hymn-card:hover { border-color: #93c5fd; }
+        .hymn-num {
+            width: 3.5rem; height: 3.5rem; background: var(--slate-900); border-radius: 1rem;
+            display: flex; align-items: center; justify-content: center; color: white; font-weight: 900; font-size: 1.1rem;
+        }
+        .hymn-card:hover .hymn-num { background: var(--blue-600); }
+        .hymn-title { font-weight: 900; color: var(--slate-800); text-transform: uppercase; font-size: 0.875rem; margin: 0; }
+        .hymn-preview { font-size: 11px; color: var(--slate-400); font-weight: 700; margin: 4px 0 0; font-style: italic; }
+        
+        .arrow-link {
+            width: 2.5rem; height: 2.5rem; border-radius: 50%; background: var(--blue-50); color: var(--blue-600);
+            display: flex; align-items: center; justify-content: center; text-decoration: none; transition: 0.2s;
+        }
+        .arrow-link:hover { background: var(--blue-600); color: white; }
+
+        /* INTERSECT BUTTON */
+        .floating-footer { position: fixed; bottom: 2rem; left: 0; right: 0; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
+        #intersectBtn {
+            pointer-events: auto; background: var(--blue-600); color: white; padding: 1.25rem 2.5rem;
+            border-radius: 9999px; font-weight: 900; font-size: 0.875rem; letter-spacing: 0.1em;
+            border: none; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 1rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        #intersectBtn:active { transform: scale(0.95); }
+        #intersectBtn:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); transform: scale(0.95); animation: none !important; }
+        #intersectBtn:not(:disabled) { animation: pulse-blue 2s infinite; }
+
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+
+        .hidden { display: none !important; }
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--slate-200); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="max-w-6xl">
+        <header>
+            <div>
+                <a href="hymns-app-screen.html" class="back-link">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+                    BACK TO HUB
+                </a>
+                <h1>Explore <span>Tags.</span></h1>
+                <p class="sub-header">Find common hymns across categories</p>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" id="tagSearch" placeholder="Search tags..." oninput="renderTags()">
+            </div>
+        </header>
+
+        <main>
+            <section class="col-left">
+                <div class="card-box">
+                    <div class="flex-between">
+                        <h2 class="section-title">Available Tags</h2>
+                        <button onclick="clearSelection()" class="clear-btn">CLEAR ALL</button>
+                    </div>
+                    
+                    <div id="tagsContainer" class="tag-list custom-scroll">
+                        </div>
+                </div>
+            </section>
+
+            <section id="resultsPane" class="col-right">
+                <button onclick="closeResults()" class="close-mobile-btn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                    CLOSE RESULTS
+                </button>
+
+                <div id="resultsHeader" class="hidden">
+                    <div class="results-header-box">
+                        <div class="results-meta">
+                            <div>
+                                <h3 class="results-label">Filtered Results</h3>
+                                <div class="results-title"><span id="matchCount">0</span> Matches</div>
+                            </div>
+                            <div class="search-icon-box">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            </div>
+                        </div>
+                        
+                        <div id="activeTagPills" class="pill-container">
+                            </div>
+                    </div>
+                </div>
+
+                <div id="resultsContainer" style="padding-bottom: 100px;">
+                    <div class="placeholder-box" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; background: #f1f5f9; border-radius: 40px; border: 2px dashed #cbd5e1;">
+                        <div style="font-size: 60px; margin-bottom: 1rem; opacity: 0.3;">🎯</div>
+                        <p style="color: #94a3b8; font-weight: 700; text-align: center; margin: 0;">Select multiple tags to see the intersection of hymns here.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="floating-footer">
+        <button id="intersectBtn" disabled onclick="intersectTags()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            FIND INTERSECTION
+        </button>
+    </div>
+
+    <script>
+        let hymnsData = { hymns: [], tags: [] };
+        let selectedTagTitles = [];
+
+        function init() {
+            const saved = localStorage.getItem("hymns_pro_data");
+            if (saved) {
+                hymnsData = JSON.parse(saved);
+                renderTags();
+            }
+        }
+
+        function renderTags() {
+            const q = document.getElementById('tagSearch').value.toLowerCase();
+            const container = document.getElementById('tagsContainer');
+            const btn = document.getElementById('intersectBtn');
+            
+            btn.disabled = selectedTagTitles.length === 0;
+
+            const filteredTags = (hymnsData.tags || []).filter(t => 
+                t.title.toLowerCase().includes(q) || (t.phrase && t.phrase.toLowerCase().includes(q))
+            );
+
+            container.innerHTML = filteredTags.map(tag => {
+                const isSelected = selectedTagTitles.includes(tag.title);
+                return `
+                    <div onclick="toggleTag('${tag.title}')" class="tag-card ${isSelected ? 'selected' : ''}">
+                        <div class="check-box">
+                            ${isSelected ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
+                        </div>
+                        <div class="tag-info">
+                            <div class="tag-name">${tag.title}</div>
+                            <div class="tag-phrase">${tag.phrase || 'General Category'}</div>
+                        </div>
+                        <div class="tag-count">${tag.items ? tag.items.length : 0}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleTag(title) {
+            const index = selectedTagTitles.indexOf(title);
+            if (index > -1) selectedTagTitles.splice(index, 1);
+            else selectedTagTitles.push(title);
+            renderTags();
+        }
+
+        function closeResults() {
+            document.getElementById('resultsPane').classList.remove('active');
+        }
+
+        function clearSelection() {
+            selectedTagTitles = [];
+            renderTags();
+            closeResults();
+            document.getElementById('resultsHeader').classList.add('hidden');
+            document.getElementById('resultsContainer').innerHTML = `
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5rem 2rem; background: #f1f5f9; border-radius: 40px; border: 2px dashed #cbd5e1;">
+                    <div style="font-size: 60px; margin-bottom: 1rem; opacity: 0.3;">🎯</div>
+                    <p style="color: #94a3b8; font-weight: 700; text-align: center; margin: 0;">Select multiple tags to see the intersection of hymns here.</p>
+                </div>
+            `;
+        }
+
+        function removeTagAndRetry(title) {
+            toggleTag(title);
+            if (selectedTagTitles.length > 0) intersectTags();
+            else clearSelection();
+        }
+
+        function intersectTags() {
+            if (selectedTagTitles.length === 0) return;
+
+            const resultsContainer = document.getElementById('resultsContainer');
+            const pillsContainer = document.getElementById('activeTagPills');
+            
+            pillsContainer.innerHTML = selectedTagTitles.map(title => `
+                <div class="pill">
+                    <span>${title}</span>
+                    <button onclick="removeTagAndRetry('${title}')">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+            `).join('');
+
+            const tagItemArrays = hymnsData.tags
+                .filter(t => selectedTagTitles.includes(t.title))
+                .map(t => t.items || []);
+
+            let commonHymnNums = tagItemArrays[0] || [];
+            for (let i = 1; i < tagItemArrays.length; i++) {
+                commonHymnNums = commonHymnNums.filter(num => tagItemArrays[i].includes(num));
+            }
+
+            document.getElementById('resultsHeader').classList.remove('hidden');
+            document.getElementById('matchCount').innerText = commonHymnNums.length;
+
+            if (commonHymnNums.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="background: white; padding: 3rem; border-radius: 40px; text-align: center; border: 1px solid #f1f5f9; margin-top: 1rem; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                        <div style="font-size: 60px; margin-bottom: 1.5rem;">🏝️</div>
+                        <h3 style="font-weight: 900; color: #1e293b; font-size: 1.25rem; text-transform: uppercase; margin: 0;">No Common Ground</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem; margin-top: 0.75rem; line-height: 1.6;">No hymns match all selected tags at once. Try removing one tag above to expand the search.</p>
+                    </div>
+                `;
+            } else {
+                const matchedHymns = hymnsData.hymns.filter(h => commonHymnNums.includes(h.number));
+                resultsContainer.innerHTML = matchedHymns.map(h => `
+                    <div class="hymn-card">
+                        <div class="hymn-num">${h.number}</div>
+                        <div style="flex: 1; min-width: 0;">
+                            <h4 class="hymn-title">${h.title}</h4>
+                            <p class="hymn-preview">${h.chorus?.[0]?.split('|')[0] || 'Click to view lyrics...'}</p>
+                        </div>
+                        <a href="hymns-explorer.html?num=${h.number}" class="arrow-link">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </a>
+                    </div>
+                `).join('');
+            }
+            
+            document.getElementById('resultsPane').classList.add('active');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

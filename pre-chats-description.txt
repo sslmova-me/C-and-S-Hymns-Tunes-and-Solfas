@@ -1,0 +1,77 @@
+don't remove any part of the code, just update what you are asked to do
+follow my instruction strictly
+
+
+
+For the 'hymns-crud.html'
+1.
+We want to update the search logic
+by 
+number, title, verse lyrics, chorus lyrics, tags, category, common-tunes. Also in the search input and the lyrics there must be some kind of matching logic for the alphabets. Examine this as a guide
+
+let yorubaLettersAll = ["é","ú","ù","á","ạ","ọ","ṣ","ẹ","ọ̀","ṣ̀","ẹ̀","gb","ṣ́","ẹ́","ọ́","gb̀","ọ́̀","ẹ́̀","gb́","gb̀́","gb́̀","ọ̀́","ẹ̀́","ẹ̣","ọ̣","Ọ","Ṣ","Ẹ","Ọ̀","Ṣ̀","Ẹ̀","GB","Ṣ́","Ẹ́","Ọ́","GB̀","Ọ́̀","Ẹ́̀","GB́","GB̀́","GB́̀","Ọ̀́","Ẹ̀́","Ẹ̣","Ọ̣"];
+let latinCounterparts = ["e","u","u","a","a","o","s","e","o","s","e","gb","s","e","o","gb̀","o","e","gb","gb","gb","o","e","e","o","O","S","E","O","S","E","GB","S","E","O","GB","O","E","GB","GB","GB","O","E","E","O"];
+
+2. On the preview on the right - Make the tabs swipeable 
+3. After the first stanza, as the user is scrolling down, the chorus should stick at the top and other stanzas scroll underneath it until the end.
+
+
+4. On the hymn list by the left, under the chorus, 
+lets have 
+On the hymn list by the side, under the chorus,  lets have  Tune: if the hymn is part of the CM common tune, it should have a CM badge or whatever the common tune is, also if the hymn has a similar tune, it should show the title of the tune beside the badge of the common tune, if it is not part of any common tune or does not have any similar tune, just display  Tune: unique (should be a badge), don't show any undefined - The unique is just a label for default
+
+5. In the center, where we are editing the Hymn, 
+Let there be an entry/textarea to add the description for the hymn
+Lets us also be able to add/remove it/from to a particular tag
+Lets us also be able to add/remove it/from to a particular common tune
+Also we want to update the Similar Tune Numbers input - It will show the current selected numbers, then we want it to be like a modal (with a searchable list of hymns, just like in the tags-crud.html, we only want to list the and see the hymns available)
+
+NB: for the selection of the tag, common tune and the similar tune numbers
+let it popup in a modal, with a search functionality and list of items displaying the right information
+
+
+6. On the info tab, 
+We want to see the 
+- Hymn Description
+- common tune it belongs 
+- tags that it belong to
+
+
+NB: for the selection of the tag, common tune and the similar tune numbers
+let it popup in a modal, with a search functionality and list of items displaying the right information
+
+
+
+
+
+
+For the 'hymns-explorer.html'
+1.
+We want to update the search logic
+by 
+number, title, verse lyrics, chorus lyrics, tags, category, common-tunes. Also in the search input and the lyrics there must be some kind of matching logic for the alphabets. Examine this as a guide
+
+let yorubaLettersAll = ["é","ú","ù","á","ạ","ọ","ṣ","ẹ","ọ̀","ṣ̀","ẹ̀","gb","ṣ́","ẹ́","ọ́","gb̀","ọ́̀","ẹ́̀","gb́","gb̀́","gb́̀","ọ̀́","ẹ̀́","ẹ̣","ọ̣","Ọ","Ṣ","Ẹ","Ọ̀","Ṣ̀","Ẹ̀","GB","Ṣ́","Ẹ́","Ọ́","GB̀","Ọ́̀","Ẹ́̀","GB́","GB̀́","GB́̀","Ọ̀́","Ẹ̀́","Ẹ̣","Ọ̣"];
+let latinCounterparts = ["e","u","u","a","a","o","s","e","o","s","e","gb","s","e","o","gb̀","o","e","gb","gb","gb","o","e","e","o","O","S","E","O","S","E","GB","S","E","O","GB","O","E","GB","GB","GB","O","E","E","O"];
+
+2. Make the tabs swipeable 
+3. After the first stanza, as the user is scrolling down, the chorus should stick at the top and other stanzas scroll underneath it until the end.
+
+
+4. On the hymn list by the side, under the chorus, 
+lets have 
+Tune: if the hymn is part of the CM common tune, it should have a CM badge or whatever the common tune is, also if the hymn has a similar tune, it should show the title of the tune beside the badge of the common tune, if it does not have, 
+Tune: unique
+
+
+5. On the info tab, 
+We want to see the 
+- Hymn Description
+- common tune it belongs 
+- tags that it belong to
+
+
+put Tune: CM
+you ommitted the "Tune:"
+Its not swiping yet, would that only happen on mobile?
+

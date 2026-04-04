@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro - System Settings</title>
+    <style>
+        /* OFFLINE DESIGN SYSTEM */
+        :root { 
+            --primary: #2563eb; 
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc; 
+            --white: #ffffff;
+            --slate-50: #f1f5f9;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-400: #94a3b8;
+            --slate-500: #64748b;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+            --slate-900: #0f172a;
+            --green-600: #16a34a;
+            --orange-500: #f97316;
+            --orange-600: #ea580c;
+            --red-50: #fef2f2;
+            --red-100: #fee2e2;
+            --red-200: #fecaca;
+            --red-600: #dc2626;
+            
+            /* System Font Stack - Closest look to Inter without internet */
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body { 
+            background-color: var(--bg); 
+            font-family: var(--font-main); 
+            margin: 0; 
+            padding: 20px;
+            color: var(--slate-900);
+            overflow-x: hidden;
+        }
+
+        @media (min-width: 768px) {
+            body { padding: 40px; }
+        }
+
+        .max-w-6xl { max-width: 72rem; margin: 0 auto; }
+        
+        /* HEADER */
+        header { margin-bottom: 2rem; }
+        .exit-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-size: 10px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            transition: transform 0.2s;
+        }
+        .exit-link:hover { transform: translateX(-4px); }
+        h1 { font-size: 2.25rem; font-weight: 900; margin: 0; letter-spacing: -0.05em; }
+        h1 span { color: var(--primary); }
+        .sub-header { color: var(--slate-500); font-weight: 500; margin: 0.25rem 0 0; }
+
+        /* STATS GRID */
+        .grid-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        @media (min-width: 768px) {
+            .grid-stats { grid-template-columns: repeat(4, 1fr); }
+        }
+        .stat-card { 
+            background: var(--white); 
+            padding: 20px; 
+            border-radius: 24px; 
+            border: 1px solid var(--slate-200);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .stat-label { font-size: 10px; font-weight: 900; color: var(--slate-400); text-transform: uppercase; letter-spacing: 0.1em; }
+        .stat-value { font-size: 1.875rem; font-weight: 900; margin-top: 4px; }
+        
+        /* COLORS FOR STATS */
+        .border-green { border-color: #dcfce7; background: rgba(240, 253, 244, 0.5); }
+        .text-green { color: var(--green-600); }
+        .border-orange { border-color: #ffedd5; background: rgba(255, 247, 237, 0.5); }
+        .text-orange { color: var(--orange-600); }
+
+        /* MAIN CONTENT LAYOUT */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+        @media (min-width: 1024px) {
+            .layout-grid { grid-template-columns: repeat(12, 1fr); }
+            .col-left { grid-column: span 5; }
+            .col-right { grid-column: span 7; }
+        }
+
+        .section-label { 
+            font-size: 10px; font-weight: 900; color: var(--slate-400); 
+            text-transform: uppercase; letter-spacing: 3px; padding-left: 8px; margin-bottom: 1rem;
+        }
+
+        /* AUDIT BUTTONS */
+        .audit-btn {
+            width: 100%;
+            text-align: left;
+            padding: 24px;
+            background: var(--white);
+            border: 1px solid var(--slate-100);
+            border-radius: 28px;
+            font-weight: 900;
+            font-size: 0.875rem;
+            color: var(--slate-800);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            margin-bottom: 0.75rem;
+        }
+        .audit-btn:hover { border-color: var(--primary); }
+        .icon-box {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--slate-50); display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .audit-btn:hover .icon-box { background: var(--primary); color: white; }
+
+        /* GAP SCANNER INPUTS */
+        .gap-controls {
+            background: var(--white);
+            padding: 15px 24px;
+            border-radius: 24px;
+            border: 1px solid var(--slate-100);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .gap-controls input {
+            width: 70px;
+            padding: 8px;
+            border-radius: 10px;
+            border: 1px solid var(--slate-200);
+            font-family: var(--font-main);
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* DANGER ZONE */
+        .danger-zone {
+            margin-top: 3rem;
+            padding: 32px;
+            background: var(--red-50);
+            border-radius: 40px;
+            border: 1px solid var(--red-100);
+        }
+        .danger-label { color: var(--red-600); font-weight: 900; font-size: 10px; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 0.75rem; display: block;}
+        .reset-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--white);
+            color: var(--red-600);
+            border: 1px solid var(--red-200);
+            border-radius: 16px;
+            font-weight: 900;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .reset-btn:hover { background: var(--red-600); color: white; }
+
+        /* SLIDE OVER PANE */
+        #auditPane {
+            background: var(--white);
+            border-radius: 40px;
+            border: 1px solid var(--slate-100);
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 1023px) {
+            #auditPane {
+                position: fixed;
+                inset: 0;
+                z-index: 100;
+                border-radius: 0;
+                transform: translateX(100%);
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            #auditPane.active { transform: translateX(0); }
+        }
+
+        .pane-header { padding: 32px; border-bottom: 1px solid var(--slate-50); background: rgba(248, 250, 252, 0.5); }
+        .pane-title { font-size: 1.5rem; font-weight: 900; letter-spacing: -0.05em; margin: 0; }
+        .pane-sub { font-size: 10px; font-weight: 700; color: var(--slate-400); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 4px; }
+        
+        /* RESULTS LIST */
+        #auditResults { flex: 1; overflow-y: auto; background: var(--white); }
+        .issue-item {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--slate-50);
+            transition: 0.2s;
+            border-left: 4px solid transparent;
+        }
+        .issue-item:hover { border-left-color: var(--primary); background: var(--slate-50); }
+        
+        .hymn-circle {
+            width: 48px; height: 48px; background: var(--slate-900); border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-weight: 900; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .hymn-info { margin-left: 20px; }
+        .hymn-title { font-size: 14px; font-weight: 900; text-transform: uppercase; color: var(--slate-800); }
+        .badge {
+            display: inline-block; font-size: 9px; font-weight: 900; color: var(--orange-500); 
+            border: 1px solid #ffedd5; padding: 2px 8px; border-radius: 6px; 
+            text-transform: uppercase; margin-top: 4px; letter-spacing: 0.05em;
+        }
+        
+        .edit-link {
+            width: 40px; height: 40px; border-radius: 50%; background: #eff6ff; color: var(--primary);
+            display: flex; align-items: center; justify-content: center; text-decoration: none;
+            transition: 0.2s;
+        }
+        .edit-link:hover { background: var(--primary); color: white; }
+
+        /* MOBILE HEADER */
+        .mobile-nav {
+            display: none; padding: 24px; border-bottom: 1px solid var(--slate-50); align-items: center; justify-content: space-between;
+        }
+        @media (max-width: 1023px) { .mobile-nav { display: flex; } }
+        .back-btn { background: none; border: none; color: var(--primary); font-weight: 900; font-size: 12px; text-transform: uppercase; cursor: pointer; display: flex; align-items: center; gap: 8px;}
+
+        /* SCROLLBAR */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: var(--slate-200); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="max-w-6xl">
+        <header>
+            <a href="hymns-app-screen.html" class="exit-link">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><polyline points="12 19 5 12 12 5"/></svg>
+                EXIT SETTINGS
+            </a>
+            <h1>System <span>Health.</span></h1>
+            <p class="sub-header">Database audit and maintenance</p>
+        </header>
+
+        <div class="grid-stats">
+            <div class="stat-card">
+                <div class="stat-label">Total</div>
+                <div id="statTotal" class="stat-value">0</div>
+            </div>
+            <div class="stat-card border-green">
+                <div class="stat-label text-green">Healthy</div>
+                <div id="statComplete" class="stat-value text-green">0</div>
+            </div>
+            <div class="stat-card border-orange">
+                <div class="stat-label text-orange">Issues</div>
+                <div id="statIssues" class="stat-value text-orange">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Data Size</div>
+                <div id="statSize" class="stat-value" style="font-size: 1.25rem; margin-top: 10px;">0 KB</div>
+            </div>
+        </div>
+
+        <div class="layout-grid">
+            
+            <div class="col-left">
+                <div class="section-label">Audit Categories</div>
+                
+                <div class="gap-controls">
+                    <span style="font-size: 11px; font-weight: 900; color: var(--slate-500);">RANGE:</span>
+                    <input type="number" id="scanMin" value="1">
+                    <span style="color: var(--slate-300);">to</span>
+                    <input type="number" id="scanMax" value="865">
+                </div>
+
+                <button onclick="runAudit('missing-numbers')" class="audit-btn" style="border: 2px solid var(--orange-500); background: #fffaf5;">
+                    <span style="color: var(--orange-600)">Missing Numbers (Gaps)</span>
+                    <div class="icon-box" style="background: var(--orange-500); color: white;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </button>
+                
+                <button onclick="runAudit('missing-lyrics')" class="audit-btn">
+                    <span>Missing Lyrics</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </button>
+
+                <button onclick="runAudit('missing-solfas')" class="audit-btn">
+                    <span>Missing Solfas/Tunes</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </button>
+
+                <button onclick="runAudit('missing-chorus')" class="audit-btn">
+                    <span>Missing Chorus</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </button>
+
+                <button onclick="runAudit('untagged')" class="audit-btn">
+                    <span>Untagged Hymns</span>
+                    <div class="icon-box">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                    </div>
+                </button>
+
+                <div class="danger-zone">
+                    <span class="danger-label">System Actions</span>
+                    <button onclick="resetDatabase()" class="reset-btn">FACTORY RESET DATA</button>
+                </div>
+            </div>
+
+            <div id="auditPane" class="col-right">
+                <div class="mobile-nav">
+                    <button onclick="closeAudit()" class="back-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                        Back to Menu
+                    </button>
+                    <span id="mobileCount" style="font-size: 10px; font-weight: 900; color: var(--slate-400);"></span>
+                </div>
+
+                <div class="pane-header">
+                    <h2 id="auditTitle" class="pane-title">Diagnostic View</h2>
+                    <p class="pane-sub">Found <span id="auditCount">0</span> potential issues</p>
+                </div>
+
+                <div id="auditResults" class="custom-scroll">
+                    <div style="padding: 80px; text-align: center;">
+                        <div style="font-size: 60px; margin-bottom: 20px; opacity: 0.2;">🔎</div>
+                        <p style="color: var(--slate-400); font-weight: 700; max-width: 240px; margin: 0 auto;">Select a category on the left to start the database scan.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let db = { hymns: [], tags: [], sections: [] };
+
+        function loadData() {
+            const saved = localStorage.getItem('hymns_pro_data');
+            if (saved) {
+                db = JSON.parse(saved);
+                updateStats(saved.length);
+            }
+        }
+
+        function updateStats(byteLength) {
+            document.getElementById('statTotal').innerText = db.hymns.length;
+            document.getElementById('statSize').innerText = (byteLength / 1024).toFixed(1) + " KB";
+            
+            const completeCount = db.hymns.filter(h => 
+                (h.stanzas?.en?.length > 0 || h.stanzas?.yo?.length > 0) && 
+                h.solfa?.length > 0
+            ).length;
+            
+            document.getElementById('statComplete').innerText = completeCount;
+            document.getElementById('statIssues').innerText = db.hymns.length - completeCount;
+        }
+
+        function closeAudit() {
+            document.getElementById('auditPane').classList.remove('active');
+        }
+
+        function runAudit(type) {
+            const resultsContainer = document.getElementById('auditResults');
+            const titleEl = document.getElementById('auditTitle');
+            const countEl = document.getElementById('auditCount');
+            const mobileCount = document.getElementById('mobileCount');
+            
+            let filtered = [];
+            let label = "";
+            let isGapAudit = false;
+
+            switch(type) {
+                case 'missing-numbers':
+                    label = "Missing Sequence Numbers";
+                    isGapAudit = true;
+                    const min = parseInt(document.getElementById('scanMin').value) || 1;
+                    const max = parseInt(document.getElementById('scanMax').value) || 865;
+                    const existing = db.hymns.map(h => parseInt(h.number));
+                    for (let i = min; i <= max; i++) {
+                        if (!existing.includes(i)) {
+                            filtered.push({ number: i, title: "Empty Slot", isGap: true });
+                        }
+                    }
+                    break;
+                case 'missing-lyrics':
+                    label = "Missing Lyrics";
+                    filtered = db.hymns.filter(h => !h.stanzas?.en?.length && !h.stanzas?.yo?.length);
+                    break;
+                case 'missing-solfas':
+                    label = "Missing Solfas";
+                    filtered = db.hymns.filter(h => !h.solfa || h.solfa.length === 0);
+                    break;
+                case 'missing-chorus':
+                    label = "Missing Chorus";
+                    filtered = db.hymns.filter(h => !h.chorus || (!h.chorus.en?.length && !h.chorus.yo?.length));
+                    break;
+                case 'untagged':
+                    label = "Untagged Hymns";
+                    filtered = db.hymns.filter(h => !h.tags || h.tags.length === 0);
+                    break;
+            }
+
+            titleEl.innerText = label;
+            countEl.innerText = filtered.length;
+            mobileCount.innerText = filtered.length + " ITEMS";
+
+            if (filtered.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div style="padding: 100px; text-align: center;">
+                        <div style="font-size: 60px; margin-bottom: 16px;">🏆</div>
+                        <p style="font-weight: 900; font-size: 18px; letter-spacing: -0.05em; margin: 0;">Everything Clean!</p>
+                        <p style="color: var(--slate-400); font-size: 14px; font-weight: 500; margin-top: 8px;">No errors detected in this category.</p>
+                    </div>`;
+            } else {
+                resultsContainer.innerHTML = filtered.map(h => `
+                    <div class="issue-item">
+                        <div style="display: flex; align-items: center;">
+                            <div class="hymn-circle" style="${h.isGap ? 'background: var(--orange-500)' : ''}">${h.number}</div>
+                            <div class="hymn-info">
+                                <div class="hymn-title">${h.title}</div>
+                                <span class="badge" style="${h.isGap ? 'color: var(--orange-600); border-color: var(--orange-200)' : ''}">
+                                    ${h.isGap ? 'Missing from Database' : 'Update Needed'}
+                                </span>
+                            </div>
+                        </div>
+                        <a href="hymns-crud.html?${h.isGap ? 'new=' + h.number : 'edit=' + h.number}" class="edit-link">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                ${h.isGap ? '<line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line>' : '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>'}
+                            </svg>
+                        </a>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('auditPane').classList.add('active');
+        }
+
+        function resetDatabase() {
+            if(confirm("DANGER: This will delete everything in the database. Are you sure?")) {
+                localStorage.removeItem('hymns_pro_data');
+                location.reload();
+            }
+        }
+
+        window.onload = loadData;
+    </script>
+</body>
+</html>

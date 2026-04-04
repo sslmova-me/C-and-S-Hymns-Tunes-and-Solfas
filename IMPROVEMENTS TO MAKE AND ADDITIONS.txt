@@ -1,0 +1,143 @@
+https://www.cshymns.sogapps.com/hymnBook/hymns/English
+
+
+NB: Consult the yoruba hymn index..for the real hymn Titles for yoruba
+Seems that of the Yoruba and english numbers, their titles and hymns are different in some places
+
+
+The hymns is 865, but we have 863, Systems fix
+
+still improve the hymn search logic...check down for it
+
+3:40 AM 4/4/2026
+why we have 'hymns-crud-v6-temp-checking.html'
+the tags and common tunes, were not saving, so I got the new code,
+but I'm still testing every part so it works
+
+
+Where we want to really focus on now is The Tags and the Common tunes
+Now we will have a front end for the tags
+We will implement the filter (for intersections)
+
+
+8:02 AM 4/2/2026
+in the hymns-crud.html (current version)
+for the tags, common_tunes and similar numbers modal
+I'm currently experiencing a event fire issues,
+when I click an item, the checkbox beside it is not checked, but its still working, but its just the indication to the user thing...I TRIED TO FIX IT, but instead, the ai gave me a new ui differently..smile...
+
+12:10 PM 4/1/2026
+for each of the common-tunes, lets have a preferred hymns, 
+so that preferred hymn can be changed to any of the hymns under the list
+so the preferred hymn will be seen beside the CM badge (random)
+
+as the Existing tunes list increase, lets have a pagination and search at the backend
+
+
+
+PUTTING THE CODE ON GITHUB
+
+https://github.com/sslmova-me/C-and-S-Hymns-Tunes-and-Solfas
+
+Description:
+Access tunes and solfa notation for C&S Church hymns in one place—built for choir leaders, choristers, and music enthusiasts
+
+NB...in all these details/intentions...let the app be simple...one major focus
+Tunes/SOLFAs for C&S hymns 
+C & S Hymns - Tunes & Solfas 
+
+#### HYMNS LIST SECTION UPDATES #####
+In the hymns list section
+For each hymn, the common tune should be under the tune after the chorus
+tune: ......CM or DCM
+
+Let us be able to add/remove a hymn from a tag from the hymns list section
+ 
+704   t.   8s.  7s.              (FE 731) 
+ “Iwo  o pa mọ ni alafia.”  -   Isa. 26: 3 
+Ohun Orin: Baba to da ọrun meje 
+
+At the screen, let's have another module...let a checking module
+Tabs, filter out hymns
+No chorus, No lyrics yet, No solfas/tunes yet
+
+we would also have languages, english (let's just focus on tunes and solfas, instead of adding the...some C&S churches are only english, so lets add the english lyrics
+
+Conventions in the App
+Have a section to explain the solfa indication
+e.g the use of d', (upper note/higher pitch) to explain the PITCH of the note
+also when there is another one that follows its always desame pitch
+s_:s_ (lower note/lower pitch)
+Best Approach >>> let the tune lead you/tell you the pitch
+
+drm..rd, the dots in-between mean that you sustain the note
+Best Approach >>> let the tune lead you
+
+Give the user ability to update the hymns and lyrics and everything, and ability to revert to default (for particular hymn), there would also be revert to app default (in the settings - that reverts everything)
+
+ALSO users can also submit feedback/ideas for review to the developer
+
+
+Explain to them that the solfa follows a syllabic arrangement
+
+We should have a section where to add info for each hymn e.g 557 along with other info we want to display, I knew it by ohun aye yoo baye lo, Kérúbù Séráfù (its Hymn 612), but what is there says Awa n'imọlẹ ayé, Kérúbù Séráfù
+INFO WE WANT TO DISPLAY
+similar tunes
+tags
+general info
+
+
+Also lets have a tag/categorize for C.M (Common Meter), S.M...each of the hymns
+We should have a module for this, it will have its link on the app screen
+We call it Common Tunes CM, DCM, LM, DLM, SM, DSM and others like  3. 8s (3 LINES), 
+6. 6s. (6 LINES) check page 6 in the hymn book
+documentation/note for each of the Meter
+
+When user is scrolling down, the chorus should stick at the top
+
+
+Also, let the app detect the tunes that match using the solfa, so the songs which their solfa match 
+(update and sync on all the modules)
+
+
+### SEARCH LOGIC
+Its still not searching the hymns by it chorus lyrics (all texts there), I want it to search the song by the
+number, title, verse lyrics, chorus lyrics, tags, category
+(issue with the lyrics, its not matching the alphabets correctly, so I should look at the logic I used in the previous version e.g  search of 'feran' and 'fẹran'...notice the 'e'
+
+TO STILL FIX 
+not searching based on category
+########
+
+
+
+
+The hymns list - the single hymn tab is not swiping (it was doing so in earlier versions)
+
+I want to also be able to filter out those hymns that do not yet have/does not have 
+1. chorus
+2. solfas 
+
+
+Yeah I skipped some hymns, because I did not know the tunes, but users can add crud
+
+
+
+MULTIPLE TUNES
+- Some Hymns I know 1 tune I am used to also have different tune I dont know (e.g. Ma toju mi, Jehofa nla...the tune for CAC Hymn is different) Maybe we are going to create an Hymn, that will be called Hymn Tune App - Incorporating all the tunes I know, then users can add their own too, add the solfas themselves too
+
+I will want to work on getting the tunes/devising a means to use match the tunes of known ones to use for the unknown ones
+at the beginning of every hymn, there's some information at the top...something like this 
+
+304      C.M.S. 198. t.H.C. 190  
+         C.M.                           (FE 325) 
+“Awọn wọnyi ni n tọ Ọdọ aguntan lẹhin nibikibi ti n re.” -  Ifi. 14: 4. 
+
+That C.M. is called Common Meter
+Also based on number of lines in the verse that the hymn has
+
+
+################
+I've not gotten these tunes/solfas well:
+565 (onward christian soldiers)
+628

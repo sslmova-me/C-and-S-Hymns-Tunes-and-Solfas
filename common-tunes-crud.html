@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro | Common Tunes Manager</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f1f5f9; --card: #ffffff; --text: #1e293b; --border: #e2e8f0; }
+        * { box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); padding: 10px; margin: 0; }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 10px; }
+        .card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 20px; }
+        
+        h2 { margin-top: 0; font-size: 1.25rem; color: var(--primary); }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-weight: 700; margin-bottom: 4px; font-size: 0.85rem; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 1rem; }
+        
+        .bulk-area { background: #eff6ff; padding: 15px; border-radius: 8px; border: 1px dashed var(--primary); margin: 15px 0; }
+
+        .selection-grid { display: flex; flex-direction: column; gap: 15px; margin-top: 15px; }
+        @media (min-width: 768px) {
+            .selection-grid { flex-direction: row; }
+            .selection-grid > div { flex: 1; }
+        }
+
+        .list-container { border: 1px solid var(--border); border-radius: 8px; height: 250px; overflow-y: auto; background: #fff; }
+        .item { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        
+        .add-btn { color: var(--primary); font-weight: 800; cursor: pointer; padding: 4px 10px; border: 1px solid var(--primary); border-radius: 4px; }
+        .remove-btn { color: #ef4444; font-weight: 800; cursor: pointer; padding: 4px 10px; border: 1px solid #ef4444; border-radius: 4px; }
+        
+        .search-bar { position: sticky; top: 0; background: white; padding: 8px; border-bottom: 1px solid var(--border); }
+        
+        .btn-row { display: flex; gap: 10px; margin-top: 15px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .btn-save { background: var(--primary); color: white; }
+        .btn-reset { background: #e2e8f0; color: #475569; }
+
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 500px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        
+        .badge-count { background: #dbeafe; color: #1e40af; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem; }
+        .desc-text { color: #64748b; font-size: 0.8rem; display: block; margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="hymns-app-screen.html" style="text-decoration:none; color: var(--primary); font-size: 0.9rem;">← Back to Dashboard</a>
+    
+    <div class="card" style="margin-top:10px;">
+        <h2 id="formTitle">Manage Common Tune</h2>
+        
+        <div class="form-group">
+            <label>Tune/Meter Name</label>
+            <input type="text" id="tuneName" placeholder="e.g. CM or 8.8.8.8">
+        </div>
+
+        <div class="form-group">
+            <label>Description / Details</label>
+            <input type="text" id="tuneDesc" placeholder="e.g. Common Meter - 4 lines alternating 8 and 6 syllables">
+        </div>
+        
+        <div class="bulk-area">
+            <label>Bulk Add Hymns (by Number)</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="bulkNumbers" placeholder="e.g. 1, 15, 204">
+                <button onclick="bulkAdd()" style="background: var(--primary); color: white; border: none; border-radius: 6px; padding: 0 15px; cursor: pointer;">Add</button>
+            </div>
+            <small style="color: #64748b; font-size: 0.75rem;">Enter numbers separated by commas</small>
+        </div>
+
+        <div class="selection-grid">
+            <div>
+                <label>Hymn Database</label>
+                <div class="list-container">
+                    <div class="search-bar">
+                        <input type="text" id="hymnSearch" placeholder="Search by title..." onkeyup="filterHymns()">
+                    </div>
+                    <div id="allHymnsList"></div>
+                </div>
+            </div>
+            
+            <div>
+                <label>Attached to Tune <span id="selCount" class="badge-count">0</span></label>
+                <div class="list-container" id="selectedHymnsList"></div>
+            </div>
+        </div>
+
+        <div class="btn-row">
+            <button class="btn btn-save" onclick="saveTune()">Save Tune</button>
+            <button class="btn btn-reset" onclick="resetForm()">Add New Tune</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Existing Tunes</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Meter/Tune Details</th>
+                        <th>Hymns</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tunesBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], common_tunes: [] };
+    let selectedHymnNumbers = [];
+    let editingId = null;
+
+    function init() {
+        if(!db.common_tunes) db.common_tunes = [];
+        renderAllHymns();
+        renderTunes();
+    }
+
+    function renderAllHymns() {
+        const list = document.getElementById('allHymnsList');
+        list.innerHTML = db.hymns.map(h => `
+            <div class="item" data-title="${h.title.toLowerCase()}">
+                <span><b>#${h.number}</b> ${h.title}</span>
+                <span class="add-btn" onclick="attachHymn(${h.number})">+</span>
+            </div>
+        `).join('');
+    }
+
+    function filterHymns() {
+        const q = document.getElementById('hymnSearch').value.toLowerCase();
+        document.querySelectorAll('#allHymnsList .item').forEach(i => {
+            i.style.display = i.dataset.title.includes(q) ? 'flex' : 'none';
+        });
+    }
+
+    function bulkAdd() {
+        const input = document.getElementById('bulkNumbers').value;
+        const numbers = input.split(',').map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+        numbers.forEach(num => {
+            if(db.hymns.find(h => h.number === num) && !selectedHymnNumbers.includes(num)) {
+                selectedHymnNumbers.push(num);
+            }
+        });
+        document.getElementById('bulkNumbers').value = "";
+        renderSelected();
+    }
+
+    function attachHymn(num) {
+        if (!selectedHymnNumbers.includes(num)) {
+            selectedHymnNumbers.push(num);
+            renderSelected();
+        }
+    }
+
+    function removeHymn(num) {
+        selectedHymnNumbers = selectedHymnNumbers.filter(n => n !== num);
+        renderSelected();
+    }
+
+    function renderSelected() {
+        const list = document.getElementById('selectedHymnsList');
+        document.getElementById('selCount').innerText = selectedHymnNumbers.length;
+        list.innerHTML = selectedHymnNumbers.map(num => {
+            const h = db.hymns.find(h => h.number === num);
+            return h ? `<div class="item"><span>#${h.number} ${h.title}</span><span class="remove-btn" onclick="removeHymn(${num})">×</span></div>` : '';
+        }).join('');
+    }
+
+    function saveTune() {
+        const name = document.getElementById('tuneName').value.trim();
+        const desc = document.getElementById('tuneDesc').value.trim();
+        if (!name) return alert("Please enter a tune name");
+
+        const tuneData = {
+            id: editingId || 'ct_' + Date.now(),
+            name: name,
+            description: desc,
+            hymnNumbers: [...selectedHymnNumbers]
+        };
+
+        if (editingId) {
+            const index = db.common_tunes.findIndex(t => t.id === editingId);
+            db.common_tunes[index] = tuneData;
+        } else {
+            db.common_tunes.push(tuneData);
+        }
+
+        localStorage.setItem('hymns_pro_data', JSON.stringify(db));
+        resetForm();
+        renderTunes();
+        alert("Tune Saved!");
+    }
+
+    function renderTunes() {
+        const tbody = document.getElementById('tunesBody');
+        tbody.innerHTML = db.common_tunes.map(t => `
+            <tr>
+                <td>
+                    <b>${t.name}</b>
+                    <span class="desc-text">${t.description || ''}</span>
+                </td>
+                <td><span class="badge-count">${t.hymnNumbers.length}</span></td>
+                <td>
+                    <button onclick="editTune('${t.id}')">Edit</button>
+                    <button onclick="deleteTune('${t.id}')" style="color:red">Del</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function editTune(id) {
+        const t = db.common_tunes.find(tune => tune.id === id);
+        editingId = id;
+        document.getElementById('tuneName').value = t.name;
+        document.getElementById('tuneDesc').value = t.description || "";
+        selectedHymnNumbers = [...t.hymnNumbers];
+        document.getElementById('formTitle').innerText = "Editing Tune: " + t.name;
+        renderSelected();
+    }
+
+    function deleteTune(id) {
+        if(confirm("Delete this tune category?")) {
+            db.common_tunes = db.common_tunes.filter(t => t.id !== id);
+            localStorage.setItem('hymns_pro_data', JSON.stringify(db));
+            renderTunes();
+        }
+    }
+
+    function resetForm() {
+        editingId = null;
+        selectedHymnNumbers = [];
+        document.getElementById('tuneName').value = "";
+        document.getElementById('tuneDesc').value = "";
+        document.getElementById('formTitle').innerText = "Manage Common Tune";
+        renderSelected();
+    }
+
+    init();
+</script>
+
+</body>
+</html>

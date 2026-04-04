@@ -3,126 +3,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Hymn Categories | Explorer</title>
+    <title>Hymn Explorer</title>
     <style>
         :root {
-            --primary: #2563eb; --bg: #ffffff; --text: #1e293b; --light-text: #64748b;
-            --border: #f1f5f9; --accent: #eff6ff; --fav: #ef4444;
-            --chorus-solfa: #059669;
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --chorus: #059669;
+            --chorus-soft: #ecfdf5;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
         }
 
-        body, html { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
-
-        /* --- NAVIGATION & HEADER --- */
-        .header { padding: 20px 15px 10px; border-bottom: 1px solid var(--border); background: #fff; }
-        .nav-row { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; }
-        .back-btn { background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; display: none; }
-        .back-btn.active { display: block; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
         
-        .search-container { position: relative; }
-        .search-input { 
-            width: 100%; padding: 12px 15px 12px 40px; border-radius: 10px; border: 1px solid #e2e8f0; 
-            background: #f8fafc; font-size: 15px; box-sizing: border-box; outline: none;
+        body, html { 
+            margin: 0; padding: 0; 
+            font-family: 'Inter', -apple-system, system-ui, sans-serif; 
+            background: var(--bg); color: var(--text); 
+            overflow: hidden; height: 100%;
         }
-        .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
 
-        /* --- VIEWS --- */
-        .view-panel { display: none; height: 100vh; flex-direction: column; overflow: hidden; }
+        /* --- APP SHELL --- */
+        .app-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            position: sticky; top: 0; z-index: 100;
+            padding: 20px 20px 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .view-panel { display: none; height: 100vh; flex-direction: column; }
         .view-panel.active { display: flex; }
-        .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 100px; }
+        .scroll-area { flex: 1; overflow-y: auto; padding-bottom: 100px; scroll-behavior: smooth; }
+
+        h1 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+
+        /* --- SEARCH UI --- */
+        .search-wrapper { position: relative; margin-top: 15px; }
+        .search-input {
+            width: 100%; padding: 12px 15px 12px 40px;
+            border-radius: 14px; border: 1px solid var(--border);
+            background: var(--bg); font-size: 15px; outline: none;
+            transition: all 0.2s;
+        }
+        .search-input:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px var(--primary-soft); }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); opacity: 0.4; pointer-events: none; }
 
         /* --- CATEGORY CARDS --- */
         .cat-card {
-            margin: 10px 15px; padding: 18px; border: 1px solid var(--border);
-            border-radius: 14px; background: #fff; display: flex; align-items: center;
-            gap: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: 0.2s; cursor: pointer;
-            position: relative;
+            margin: 12px 20px; background: var(--card);
+            border-radius: 20px; display: flex; align-items: stretch;
+            box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.7);
+            overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
         }
-        .cat-card:active { transform: scale(0.98); background: var(--accent); }
-        
-        .cat-range { 
-            background: #1e293b; color: white; padding: 10px; border-radius: 8px;
-            font-size: 10px; font-weight: 900; min-width: 55px; text-align: center; line-height: 1.2;
-        }
-        
-        .cat-info { flex: 1; }
-        .cat-info h3 { margin: 0; font-size: 15px; text-transform: uppercase; color: #000; font-weight: 800; }
-        .cat-info p { margin: 4px 0 0; font-size: 12px; color: var(--light-text); line-height: 1.4; padding-right: 40px; }
+        .cat-card:active { transform: scale(0.97); }
 
-        /* HYMN COUNT BADGE */
-        .hymn-count-tag {
-            position: absolute; right: 15px; top: 50%; transform: translateY(-50%);
-            background: var(--accent); color: var(--primary); font-size: 11px;
-            font-weight: 900; padding: 4px 8px; border-radius: 6px;
+        .cat-accent {
+            width: 60px; background: var(--text); color: #fff;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            font-size: 10px; font-weight: 900; line-height: 1.4; text-align: center;
         }
 
-        /* --- HYMN LIST ITEMS --- */
-        .hymn-item { display: flex; align-items: center; padding: 18px 15px; border-bottom: 1px solid var(--border); cursor: pointer; }
-        .h-number { font-size: 34px; font-weight: 900; color: #000; min-width: 60px; }
-        .h-title { display: block; font-weight: 700; font-size: 14px; text-transform: uppercase; }
+        .cat-content { flex: 1; padding: 18px; position: relative; }
+        .cat-content h3 { margin: 0; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text); }
+        .cat-content p { margin: 5px 0 0; font-size: 12px; color: var(--text-light); line-height: 1.4; padding-right: 30px; }
+        
+        .hymn-badge {
+            position: absolute; right: 18px; top: 18px;
+            background: var(--primary-soft); color: var(--primary);
+            font-size: 10px; font-weight: 900; padding: 4px 8px; border-radius: 8px;
+        }
+
+        /* --- HYMN LIST --- */
+        .hymn-item {
+            padding: 15px 20px; display: flex; align-items: center;
+            background: var(--card); margin-bottom: 1px; transition: background 0.2s;
+        }
+        .hymn-item:active { background: var(--primary-soft); }
+        .h-number { 
+            font-size: 28px; font-weight: 900; color: var(--text); 
+            min-width: 55px; opacity: 0.15; font-style: italic;
+        }
+        .h-title { font-size: 14px; font-weight: 700; text-transform: uppercase; color: var(--text); }
 
         /* --- DETAILS VIEW --- */
-        .top-nav { display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); gap: 10px; }
-        .tab-bar { display: flex; border-bottom: 1px solid var(--border); }
-        .tab { flex: 1; padding: 15px; text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; cursor: pointer; }
-        .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
-        .content-area { flex: 1; overflow-y: auto; padding: 25px 20px; font-size: 17px; line-height: 1.7; }
+        .nav-bar { 
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 15px 20px; background: #fff; border-bottom: 1px solid var(--border);
+        }
+        .btn-round {
+            width: 40px; height: 40px; border-radius: 12px; border: none;
+            background: var(--bg); color: var(--text); cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+        }
 
-        /* Solfa & Stanza Styles */
-        .solfa-section { border-radius: 12px; padding: 15px; margin-bottom: 25px; border: 1px solid var(--border); }
-        .solfa-section.verse { border-left: 4px solid var(--primary); background: #f8fafc; }
-        .solfa-section.chorus { border-left: 4px solid var(--chorus-solfa); background: #f0fdf4; }
-        .solfa-block { margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid rgba(0,0,0,0.03); }
-        .s-syl { display: block; font-weight: 700; font-size: 15px; }
-        .s-not { display: block; font-family: monospace; font-weight: 900; font-size: 19px; margin-top: 2px; }
-        .verse .s-not { color: var(--primary); }
-        .chorus .s-not { color: var(--chorus-solfa); }
-        .chorus-box { background: var(--accent); padding: 15px; border-left: 4px solid var(--primary); border-radius: 4px 12px 12px 4px; margin: 20px 0; font-style: italic; }
-        .chorus-tag { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--primary); margin-bottom: 5px; }
-        .amen { text-align: right; font-weight: 900; font-size: 20px; margin-top: 30px; border-top: 1px solid var(--border); padding-top: 20px; letter-spacing: 2px; }
+        .tabs { display: flex; background: #fff; padding: 5px 20px; gap: 10px; }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: none;
+            font-size: 11px; font-weight: 900; text-transform: uppercase;
+            color: var(--text-light); cursor: pointer; border-radius: 10px;
+        }
+        .tab-btn.active { background: var(--primary); color: #fff; }
 
-        .home-fab { position: fixed; bottom: 30px; right: 20px; width: 50px; height: 50px; background: #1e293b; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; }
+        /* --- CONTENT TYPOGRAPHY --- */
+        .lyrics-wrap { padding: 30px 25px; line-height: 1.8; font-size: 18px; }
+        .stanza { margin-bottom: 30px; position: relative; }
+        .stanza-num { 
+            position: absolute; left: -25px; top: 0; 
+            font-size: 12px; font-weight: 900; color: var(--primary); 
+        }
+        
+        .chorus-container {
+            background: var(--primary-soft); padding: 20px; border-radius: 15px;
+            border-left: 5px solid var(--primary); margin: 25px 0; font-style: italic;
+        }
+        .chorus-label { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+
+        .amen-text { text-align: right; font-weight: 900; font-size: 24px; margin-top: 40px; letter-spacing: 4px; opacity: 0.3; }
+
+        /* --- SOLFA UI --- */
+        .solfa-card {
+            background: var(--card); border-radius: 18px; padding: 20px;
+            margin-bottom: 20px; border: 1px solid var(--border);
+            display: flex; flex-wrap: wrap; gap: 10px;
+        }
+        .solfa-note-box { 
+            background: var(--bg); padding: 8px 12px; border-radius: 8px;
+            text-align: center; min-width: 45px;
+        }
+        .s-syllable { font-size: 12px; font-weight: 600; display: block; color: var(--text-light); }
+        .s-pitch { font-family: 'Courier New', monospace; font-weight: 900; font-size: 18px; color: var(--primary); }
+
+        .fab-home {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            background: var(--text); color: white; padding: 12px 24px;
+            border-radius: 30px; text-decoration: none; font-weight: 800; font-size: 13px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2); z-index: 1000; display: flex; align-items: center; gap: 8px;
+        }
     </style>
 </head>
 <body>
 
     <div id="category-view" class="view-panel active">
-        <div class="header">
-            <h1 style="margin:0 0 15px; font-weight: 900; font-size: 22px;">Hymn Sections</h1>
-            <div class="search-container">
+        <div class="app-header">
+            <h1>Hymn Sections</h1>
+            <div class="search-wrapper">
                 <span class="search-icon">🔍</span>
-                <input type="text" class="search-input" placeholder="Search categories..." oninput="App.filterCategories(this.value)">
+                <input type="text" class="search-input" placeholder="Search by section name..." oninput="App.filterCategories(this.value)">
             </div>
         </div>
         <div id="categoryList" class="scroll-area"></div>
     </div>
 
     <div id="hymns-in-cat-view" class="view-panel">
-        <div class="header">
-            <div class="nav-row">
-                <button class="back-btn active" onclick="App.showCategories()">←</button>
-                <h1 id="selectedCatTitle" style="margin:0; font-weight: 900; font-size: 18px; text-transform: uppercase;">Category</h1>
+        <div class="app-header">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="btn-round" onclick="App.showCategories()">←</button>
+                <h1 id="selectedCatTitle" style="font-size: 18px;">Section</h1>
             </div>
         </div>
         <div id="filteredHymnList" class="scroll-area"></div>
     </div>
 
     <div id="details-view" class="view-panel">
-        <div class="top-nav">
-            <button class="back-btn active" onclick="App.backToCatList()">←</button>
-            <div style="flex:1; text-align: center; overflow: hidden;">
-                <span id="viewNum" style="font-weight: 900; color: var(--primary); display: block; font-size: 14px;"></span>
-                <span id="viewTitle" style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--light-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
+        <div class="nav-bar">
+            <button class="btn-round" onclick="App.backToCatList()">←</button>
+            <div style="text-align: center;">
+                <div id="viewNum" style="font-weight: 900; font-size: 12px; color: var(--primary);"></div>
+                <div id="viewTitle" style="font-size: 10px; font-weight: 700; color: var(--text-light); text-transform: uppercase;"></div>
             </div>
+            <div style="width: 40px;"></div> </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="App.setTab('L', this)">Lyrics</button>
+            <button class="tab-btn" onclick="App.setTab('S', this)">Solfas</button>
         </div>
-        <div class="tab-bar">
-            <div class="tab active" onclick="App.setTab('L', this)">Lyrics</div>
-            <div class="tab" onclick="App.setTab('S', this)">Solfas</div>
-        </div>
-        <div id="viewContent" class="content-area"></div>
+        <div id="viewContent" class="scroll-area lyrics-wrap"></div>
     </div>
 
-    <a href="hymns-app-screen.html" class="home-fab">🏠</a>
+    <a href="hymns-app-screen.html" class="fab-home">
+        <span>🏠</span> BACK HOME
+    </a>
 
     <script>
         let appData = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], sections: [] };
@@ -134,7 +200,6 @@
                 this.renderCategories(appData.sections);
             },
 
-            // Helper to find hymns in a specific range
             getHymnsInRange(start, end) {
                 const s = parseInt(start);
                 const e = parseInt(end);
@@ -151,12 +216,12 @@
                     const count = this.getHymnsInRange(s.range.start, s.range.end).length;
                     return `
                         <div class="cat-card" onclick="App.openCategory('${s.range.start}', '${s.range.end}', '${s.title}')">
-                            <div class="cat-range">${s.range.start}<br>—<br>${s.range.end}</div>
-                            <div class="cat-info">
+                            <div class="cat-accent">${s.range.start}<br>—<br>${s.range.end}</div>
+                            <div class="cat-content">
                                 <h3>${s.title}</h3>
-                                <p>${s.note || 'Explore this collection.'}</p>
+                                <p>${s.note || 'Explore the collection of hymns.'}</p>
+                                <div class="hymn-badge">${count} HYMNS</div>
                             </div>
-                            <div class="hymn-count-tag">${count}</div>
                         </div>
                     `;
                 }).join('');
@@ -176,11 +241,9 @@
                 listContainer.innerHTML = hymns.length > 0 ? hymns.map(h => `
                     <div class="hymn-item" onclick="App.openHymn(${h.number})">
                         <div class="h-number">${h.number}</div>
-                        <div class="h-details">
-                            <span class="h-title">${h.title}</span>
-                        </div>
+                        <div class="h-title">${h.title}</div>
                     </div>
-                `).join('') : `<p style="text-align:center; margin-top:50px; color:var(--light-text);">No hymns found in this range yet.</p>`;
+                `).join('') : `<div style="text-align:center; margin-top:100px; color:var(--text-light); font-weight:700;">No hymns added to this section.</div>`;
 
                 this.switchView('hymns-in-cat-view');
             },
@@ -190,7 +253,7 @@
                 document.getElementById('viewNum').innerText = "HYMN " + activeHymn.number;
                 document.getElementById('viewTitle').innerText = activeHymn.title;
                 this.switchView('details-view');
-                this.setTab('L', document.querySelectorAll('.tab')[0]);
+                this.setTab('L', document.querySelectorAll('.tab-btn')[0]);
             },
 
             switchView(viewId) {
@@ -203,7 +266,7 @@
 
             setTab(tab, el) {
                 activeTab = tab;
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
                 el.classList.add('active');
                 this.renderContent();
             },
@@ -211,28 +274,38 @@
             renderContent() {
                 const container = document.getElementById('viewContent');
                 let html = "";
+                
                 if(activeTab === 'L') {
                     const chorusHTML = (activeHymn.chorus?.length > 0) 
-                        ? `<div class="chorus-box"><span class="chorus-tag">Chorus</span>${activeHymn.chorus.join('<br>').split('|').join('<br>')}</div>` 
+                        ? `<div class="chorus-container"><span class="chorus-label">Chorus</span>${activeHymn.chorus.join('<br>').split('|').join('<br>')}</div>` 
                         : "";
                     const mappings = (activeHymn.chorusMapping || []).map(Number);
+                    
                     activeHymn.stanzas.forEach((s, i) => {
                         const n = i + 1;
-                        html += `<div style="margin-bottom:20px"><span style="font-weight:900; color:var(--primary); margin-right:10px">${n}</span>${s.split('|').join('<br>')}</div>`;
+                        html += `
+                        <div class="stanza">
+                            <span class="stanza-num">${n}</span>
+                            ${s.split('|').join('<br>')}
+                        </div>`;
                         if((mappings.length === 0 && n === 1) || mappings.includes(n)) html += chorusHTML;
                     });
-                    html += `<div class="amen">AMIN.</div>`;
+                    html += `<div class="amen-text">AMIN.</div>`;
                 } else {
                     if(activeHymn.solfas?.length > 0) {
                         activeHymn.solfas.forEach(solfa => {
-                            const isChor = solfa.type?.toLowerCase() === 'chorus';
-                            html += `<div class="solfa-section ${isChor ? 'chorus' : 'verse'}"><span class="chorus-tag" style="color:${isChor ? 'var(--chorus-solfa)' : 'var(--primary)'}">${solfa.type || 'Verse'}</span>`;
+                            html += `<div style="margin-bottom:10px; font-size:10px; font-weight:900; text-transform:uppercase; color:var(--primary);">${solfa.type || 'Verse'}</div>
+                                     <div class="solfa-card">`;
                             solfa.syllable.forEach((s, i) => {
-                                html += `<div class="solfa-block"><span class="s-syl">${s}</span><span class="s-not">${solfa.notes[i] || '-'}</span></div>`;
+                                html += `
+                                <div class="solfa-note-box">
+                                    <span class="s-syllable">${s}</span>
+                                    <span class="s-pitch">${solfa.notes[i] || '-'}</span>
+                                </div>`;
                             });
                             html += `</div>`;
                         });
-                    } else html = "<p style='text-align:center; padding-top:50px; color:#94a3b8'>No Solfa data.</p>";
+                    } else html = "<div style='text-align:center; padding-top:50px; color:var(--text-light); font-weight:700;'>No solfa data available.</div>";
                 }
                 container.innerHTML = html;
                 container.scrollTop = 0;

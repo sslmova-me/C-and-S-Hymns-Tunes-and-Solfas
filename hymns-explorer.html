@@ -8,27 +8,16 @@
         :root {
             --primary: #2563eb; --bg: #ffffff; --text: #1e293b; --light-text: #64748b;
             --border: #f1f5f9; --accent: #eff6ff; --fav: #ef4444;
-            --chorus-solfa: #059669; 
+            --chorus-solfa: #059669; --tune-badge: #8b5cf6;
         }
 
-        body, html { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+        body, html { margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; touch-action: manipulation; }
 
         .home-fab {
-            position: fixed;
-            bottom: 110px; 
-            right: 20px;
-            width: 50px;
-            height: 50px;
-            background: #1e293b;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-decoration: none;
-            font-size: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-            z-index: 9999;
+            position: fixed; bottom: 110px; right: 20px; width: 50px; height: 50px;
+            background: #1e293b; color: white; border-radius: 50%; display: flex;
+            align-items: center; justify-content: center; text-decoration: none;
+            font-size: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999;
         }
 
         /* --- HEADER --- */
@@ -53,49 +42,51 @@
         /* --- LIST --- */
         .screen { display: none; height: 100vh; flex-direction: column; overflow: hidden; }
         .screen.active { display: flex; }
-        .hymn-list { flex: 1; overflow-y: auto; }
+        .hymn-list { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         .hymn-item { display: flex; align-items: center; padding: 18px 15px; border-bottom: 1px solid var(--border); cursor: pointer; position: relative; }
         .h-number { font-size: 34px; font-weight: 900; color: #000; min-width: 60px; line-height: 1; }
         .h-details { flex: 1; overflow: hidden; padding-right: 40px; }
         .h-title { display: block; font-weight: 700; font-size: 14px; text-transform: uppercase; margin-bottom: 2px; }
-        .h-chorus { display: block; font-size: 13px; color: var(--light-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
+        .h-chorus { display: block; font-size: 12px; color: var(--light-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; }
         
+        /* Tune Meta in List */
+        .h-tune-meta { display: flex; gap: 5px; margin-top: 4px; align-items: center; }
+        .badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+        .badge-tune { background: var(--accent); color: var(--primary); border: 1px solid var(--primary); }
+        .badge-unique { background: #f1f5f9; color: #64748b; }
+
         .fav-btn { position: absolute; right: 15px; font-size: 20px; color: #cbd5e1; padding: 10px; z-index: 5; }
         .fav-btn.is-fav { color: var(--fav); }
 
-        /* --- DETAILS --- */
-        .top-nav { display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); gap: 10px; }
+        /* --- DETAILS & TABS --- */
+        .top-nav { display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border); gap: 10px; background: #fff; }
         .back-btn { background: none; border: none; font-size: 24px; cursor: pointer; }
-        .copy-btn { background: #f1f5f9; border: none; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; color: var(--primary); }
         
-        .tab-bar { display: flex; border-bottom: 1px solid var(--border); }
+        .tab-bar { display: flex; border-bottom: 1px solid var(--border); background: #fff; position: relative; z-index: 10; }
         .tab { flex: 1; padding: 15px; text-align: center; font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; cursor: pointer; }
         .tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
 
-        .content-area { flex: 1; overflow-y: auto; padding: 25px 20px; font-size: 17px; line-height: 1.7; }
+        .content-area { flex: 1; overflow-y: auto; padding: 25px 20px; font-size: 17px; line-height: 1.7; -webkit-overflow-scrolling: touch; }
         
-        /* --- SOLFA STACKED DESIGN --- */
-        .solfa-section { border-radius: 12px; padding: 15px; margin-bottom: 25px; border: 1px solid var(--border); }
-        .solfa-section.verse { border-left: 4px solid var(--primary); background: #f8fafc; }
-        .solfa-section.chorus { border-left: 4px solid var(--chorus-solfa); background: #f0fdf4; }
-        
-        .discovery-label { font-size: 11px; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; display: block; letter-spacing: 1px; }
-        .label-verse { color: var(--primary); }
-        .label-chorus { color: var(--chorus-solfa); }
-
-        .solfa-block { margin-bottom: 15px; padding-bottom: 5px; border-bottom: 1px solid rgba(0,0,0,0.03); }
-        .s-syl { display: block; font-weight: 700; font-size: 15px; color: var(--text); line-height: 1.2; }
-        .s-not { display: block; font-family: monospace; font-weight: 900; font-size: 19px; letter-spacing: 1px; margin-top: 2px; }
-        .verse .s-not { color: var(--primary); }
-        .chorus .s-not { color: var(--chorus-solfa); }
+        /* --- STICKY CHORUS LOGIC --- */
+        .sticky-chorus { 
+            position: sticky; top: -26px; z-index: 100; 
+            background: var(--accent); padding: 15px; 
+            border-left: 4px solid var(--primary); 
+            border-radius: 4px 12px 12px 4px; margin: 20px 0; 
+            font-style: italic; box-shadow: 0 4px 6px -2px rgba(0,0,0,0.05);
+        }
+        .chorus-tag { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--primary); margin-bottom: 5px; letter-spacing: 1px; }
 
         .stanza { margin-bottom: 25px; position: relative; padding-left: 30px; }
         .s-num { position: absolute; left: 0; font-weight: 900; color: var(--primary); }
         
-        .chorus-box { background: var(--accent); padding: 15px; border-left: 4px solid var(--primary); border-radius: 4px 12px 12px 4px; margin: 20px 0; font-style: italic; }
-        .chorus-tag { display: block; font-size: 10px; font-weight: 900; text-transform: uppercase; color: var(--primary); margin-bottom: 5px; letter-spacing: 1px; }
-        
-        .amen { text-align: right; font-weight: 900; font-size: 20px; color: var(--text); margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); letter-spacing: 2px; }
+        .solfa-section { border-radius: 12px; padding: 15px; margin-bottom: 25px; border: 1px solid var(--border); }
+        .solfa-section.verse { border-left: 4px solid var(--primary); background: #f8fafc; }
+        .solfa-section.chorus { border-left: 4px solid var(--chorus-solfa); background: #f0fdf4; }
+
+        .tag-pill { background: #f1f5f9; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; display: inline-block; margin: 4px; }
+        .amen { text-align: right; font-weight: 900; font-size: 20px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border); letter-spacing: 2px; }
     </style>
 </head>
 <body>
@@ -109,7 +100,7 @@
             <div class="filter-row">
                 <div class="search-container">
                     <span class="search-icon">🔍</span>
-                    <input type="text" id="searchInput" class="search-input" placeholder="Search hymns..." oninput="App.applyFilters()">
+                    <input type="text" id="searchInput" class="search-input" placeholder="Search by number, title, lyrics..." oninput="App.applyFilters()">
                 </div>
                 <button id="favFilterBtn" class="fav-filter-btn" onclick="App.toggleFavFilter()">❤</button>
             </div>
@@ -124,13 +115,12 @@
                 <span id="viewNum" style="font-weight: 900; color: var(--primary); display: block; font-size: 14px;"></span>
                 <span id="viewTitle" style="font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--light-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"></span>
             </div>
-            <button class="copy-btn" onclick="App.copyLyrics()">COPY</button>
             <span id="detailFav" class="fav-btn" style="position: static;" onclick="App.toggleFav(activeHymn.number, event)">❤</span>
         </div>
-        <div class="tab-bar">
-            <div class="tab active" onclick="App.setTab('L', this)">Lyrics</div>
-            <div class="tab" onclick="App.setTab('S', this)">Solfas</div>
-            <div class="tab" onclick="App.setTab('I', this)">Info</div>
+        <div class="tab-bar" id="tabBar">
+            <div class="tab active" data-tab="L">Lyrics</div>
+            <div class="tab" data-tab="S">Solfas</div>
+            <div class="tab" data-tab="I">Info</div>
         </div>
         <div id="viewContent" class="content-area"></div>
     </div>
@@ -138,11 +128,18 @@
     <a href="hymns-app-screen.html" class="home-fab">🏠</a>
 
     <script>
-        let hymnsData = { hymns: [] };
+        const yorubaLettersAll = ["é","ú","ù","á","ạ","ọ","ṣ","ẹ","ọ̀","ṣ̀","ẹ̀","gb","ṣ́","ẹ́","ọ́","gb̀","ọ́̀","ẹ́̀","gb́","gb̀́","gb́̀","ọ̀́","ẹ̀́","ẹ̣","ọ̣","Ọ","Ṣ","Ẹ","Ọ̀","Ṣ̀","Ẹ̀","GB","Ṣ́","Ẹ́","Ọ́","GB̀","Ọ́̀","Ẹ́̀","GB́","GB̀́","GB́̀","Ọ̀́","Ẹ̀́","Ẹ̣","Ọ̣"];
+        const latinCounterparts = ["e","u","u","a","a","o","s","e","o","s","e","gb","s","e","o","gb","o","e","gb","gb","gb","o","e","e","o","O","S","E","O","S","E","GB","S","E","O","GB","O","E","GB","GB","GB","O","E","E","O"];
+
+        let hymnsData = { hymns: [], tags: [], common_tunes: [] };
         let favorites = JSON.parse(localStorage.getItem('hymn_favs')) || [];
         let activeHymn = null;
         let activeTab = 'L';
         let showOnlyFavs = false;
+
+        // SWIPE LOGIC VARS
+        let touchStartX = 0;
+        let touchEndX = 0;
 
         const App = {
             init() {
@@ -150,24 +147,187 @@
                 if(saved) {
                     hymnsData = JSON.parse(saved);
                     this.applyFilters();
+                    this.initTabs();
+                    this.initSwipe();
                 }
             },
 
-            toggleFavFilter() {
-                showOnlyFavs = !showOnlyFavs;
-                document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFavs);
-                this.applyFilters();
+            // 1. SMART SEARCH & ALPHABET NORMALIZATION
+            normalize(str) {
+                if (!str) return "";
+                let normalized = str.toString().toLowerCase();
+                yorubaLettersAll.forEach((char, i) => {
+                    normalized = normalized.split(char.toLowerCase()).join(latinCounterparts[i].toLowerCase());
+                });
+                return normalized;
             },
 
             applyFilters() {
-                const query = document.getElementById('searchInput').value.toLowerCase().trim();
+                const query = this.normalize(document.getElementById('searchInput').value);
+                
                 const filtered = hymnsData.hymns.filter(h => {
-                    const matchesSearch = [h.number.toString(), h.title, (h.stanzas||[]).join(' '), (h.chorus||[]).join(' ')].join(' ').toLowerCase().includes(query);
+                    const hTune = hymnsData.common_tunes?.find(ct => ct.hymnNumbers.includes(h.number))?.name || "";
+                    const hTags = hymnsData.tags?.filter(t => t.items.includes(h.number)).map(t => t.title).join(" ") || "";
+                    
+                    const haystack = [
+                        h.number, 
+                        h.title, 
+                        (h.stanzas||[]).join(' '), 
+                        (h.chorus||[]).join(' '),
+                        hTune,
+                        hTags
+                    ].join(' ');
+
+                    const matchesSearch = this.normalize(haystack).includes(query);
                     const matchesFav = showOnlyFavs ? favorites.includes(h.number) : true;
                     return matchesSearch && matchesFav;
                 });
+
                 document.getElementById('globalCount').innerText = `${filtered.length} Hymns`;
                 this.renderList(filtered);
+            },
+
+            // 2. SWIPEABLE TABS LOGIC
+            initTabs() {
+                document.querySelectorAll('.tab').forEach(tab => {
+                    tab.addEventListener('click', () => this.setTab(tab.dataset.tab));
+                });
+            },
+
+            initSwipe() {
+                const content = document.getElementById('viewContent');
+                content.addEventListener('touchstart', e => touchStartX = e.changedTouches[0].screenX);
+                content.addEventListener('touchend', e => {
+                    touchEndX = e.changedTouches[0].screenX;
+                    this.handleSwipe();
+                });
+            },
+
+            handleSwipe() {
+                const tabs = ['L', 'S', 'I'];
+                let currentIndex = tabs.indexOf(activeTab);
+                
+                if (touchEndX < touchStartX - 50) { // Swipe Left -> Next Tab
+                    if (currentIndex < tabs.length - 1) this.setTab(tabs[currentIndex + 1]);
+                }
+                if (touchEndX > touchStartX + 50) { // Swipe Right -> Prev Tab
+                    if (currentIndex > 0) this.setTab(tabs[currentIndex - 1]);
+                }
+            },
+
+            setTab(tab) {
+                activeTab = tab;
+                document.querySelectorAll('.tab').forEach(t => {
+                    t.classList.toggle('active', t.dataset.tab === tab);
+                });
+                this.renderContent();
+            },
+
+            // 4. METADATA ON LIST
+            renderList(list) {
+                const container = document.getElementById('hymnList');
+                container.innerHTML = list.map(h => {
+                    const isFav = favorites.includes(h.number) ? 'is-fav' : '';
+                    const chorusSnippet = h.chorus?.[0]?.split('|')[0] || h.stanzas?.[0]?.split('|')[0] || "...";
+                    
+                    // Check Common Tune for Badge
+                    const tuneObj = hymnsData.common_tunes?.find(ct => ct.hymnNumbers.includes(h.number));
+                    const tuneBadge = tuneObj ? `<span class="badge badge-tune">${tuneObj.name}</span>` : `<span class="badge badge-unique">Unique</span>`;
+                    
+                    return `
+                        <div class="hymn-item" onclick="App.openHymn(${h.number})">
+                            <div class="h-number">${h.number}</div>
+                            <div class="h-details">
+                                <span class="h-title">${h.title}</span>
+                                <span class="h-chorus">${chorusSnippet}</span>
+                                <div class="h-tune-meta">${tuneBadge}</div>
+                            </div>
+                            <span class="fav-btn ${isFav}" onclick="App.toggleFav(${h.number}, event)">❤</span>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderContent() {
+                const container = document.getElementById('viewContent');
+                let html = "";
+
+                if(activeTab === 'L') {
+                    // 3. STICKY CHORUS LOGIC
+                    const chorusText = (activeHymn.chorus?.length > 0) 
+                        ? activeHymn.chorus.join('<br>').split('|').join('<br>') 
+                        : null;
+                    
+                    const mappings = (activeHymn.chorusMapping || []).map(Number);
+
+                    activeHymn.stanzas.forEach((s, i) => {
+                        const stanzaNum = i + 1;
+                        html += `<div class="stanza"><span class="s-num">${stanzaNum}</span>${s.split('|').join('<br>')}</div>`;
+                        
+                        // Sticky class applied to chorus after first stanza
+                        if(chorusText) {
+                            const isSticky = (stanzaNum >= 1);
+                            if(mappings.length === 0 && stanzaNum === 1) {
+                                html += `<div class="${isSticky?'sticky-chorus':'chorus-box'}"><span class="chorus-tag">Chorus</span>${chorusText}</div>`;
+                            } else if(mappings.includes(stanzaNum)) {
+                                html += `<div class="${isSticky?'sticky-chorus':'chorus-box'}"><span class="chorus-tag">Chorus</span>${chorusText}</div>`;
+                            }
+                        }
+                    });
+                    html += `<div class="amen">AMIN.</div>`;
+                } 
+                else if(activeTab === 'S') {
+                    if(activeHymn.solfas?.length > 0) {
+                        activeHymn.solfas.forEach(solfa => {
+                            const isChorus = solfa.type?.toLowerCase() === 'chorus';
+                            html += `<div class="solfa-section ${isChorus?'chorus':'verse'}">
+                                <span class="chorus-tag">${solfa.type || 'Verse'}</span>`;
+                            solfa.syllable.forEach((syl, i) => {
+                                html += `<div style="margin-bottom:10px">
+                                    <div style="font-size:14px; font-weight:700">${syl}</div>
+                                    <div style="font-family:monospace; font-weight:900; color:var(--primary); font-size:18px;">${solfa.notes[i] || '-'}</div>
+                                </div>`;
+                            });
+                            html += `</div>`;
+                        });
+                    } else html = `<p style="text-align:center; color:#94a3b8; margin-top:50px;">No solfas.</p>`;
+                }
+                // 5. ENHANCED INFO TAB
+                else {
+                    const tune = hymnsData.common_tunes?.find(ct => ct.hymnNumbers.includes(activeHymn.number));
+                    const tags = hymnsData.tags?.filter(t => t.items.includes(activeHymn.number)) || [];
+                    
+                    html = `
+                        <div style="padding:10px">
+                            <label class="chorus-tag">Hymn Description</label>
+                            <p style="font-size:15px; margin-bottom:25px;">${activeHymn.description || 'No description provided.'}</p>
+                            
+                            <label class="chorus-tag">Common Tune / Meter</label>
+                            <div class="badge badge-tune" style="font-size:14px; padding:8px 15px;">${tune ? tune.name : 'Unique Tune'}</div>
+                            ${tune ? `<p style="font-size:13px; color:var(--light-text)">${tune.description || ''}</p>` : ''}
+                            
+                            <label class="chorus-tag" style="margin-top:25px;">Tags / Categories</label>
+                            <div>${tags.length ? tags.map(t => `<span class="tag-pill">${t.title}</span>`).join('') : 'No tags.'}</div>
+                        </div>
+                    `;
+                }
+                container.innerHTML = html;
+                container.scrollTop = 0;
+            },
+
+            openHymn(num) {
+                activeHymn = hymnsData.hymns.find(h => h.number === num);
+                document.getElementById('viewNum').innerText = "HYMN " + activeHymn.number;
+                document.getElementById('viewTitle').innerText = activeHymn.title;
+                document.getElementById('explorer-screen').classList.remove('active');
+                document.getElementById('details-screen').classList.add('active');
+                this.updateFavIcon();
+                this.setTab('L');
+            },
+
+            showExplorer() {
+                document.getElementById('details-screen').classList.remove('active');
+                document.getElementById('explorer-screen').classList.add('active');
             },
 
             toggleFav(num, event) {
@@ -185,127 +345,10 @@
                 else icon.classList.remove('is-fav');
             },
 
-            copyLyrics() {
-                if(!activeHymn) return;
-                let text = `HYMN ${activeHymn.number}: ${activeHymn.title}\n\n`;
-                const chorus = activeHymn.chorus?.join('\n').split('|').join('\n') || "";
-                const maps = (activeHymn.chorusMapping || []).map(Number);
-
-                activeHymn.stanzas.forEach((s, i) => {
-                    const num = i + 1;
-                    text += `${num}. ${s.split('|').join('\n')}\n\n`;
-                    if(maps.length === 0 && num === 1 && chorus) text += `CHORUS:\n${chorus}\n\n`;
-                    else if(maps.includes(num) && chorus) text += `CHORUS:\n${chorus}\n\n`;
-                });
-                text += "\nAMIN.";
-                navigator.clipboard.writeText(text.trim());
-                const btn = document.querySelector('.copy-btn');
-                btn.innerText = "COPIED!";
-                setTimeout(() => btn.innerText = "COPY", 2000);
-            },
-
-            renderList(list) {
-                const container = document.getElementById('hymnList');
-                container.innerHTML = list.map(h => {
-                    const isFav = favorites.includes(h.number) ? 'is-fav' : '';
-                    const chorusSnippet = h.chorus && h.chorus.length > 0 ? h.chorus[0].split('|')[0] : (h.stanzas?.[0]?.split('|')[0] || h.title);
-                    return `
-                        <div class="hymn-item" onclick="App.openHymn(${h.number})">
-                            <div class="h-number">${h.number}</div>
-                            <div class="h-details">
-                                <span class="h-title">${h.title}</span>
-                                <span class="h-chorus">${chorusSnippet.toLowerCase()}</span>
-                            </div>
-                            <span class="fav-btn ${isFav}" onclick="App.toggleFav(${h.number}, event)">❤</span>
-                        </div>
-                    `;
-                }).join('');
-            },
-
-            openHymn(num) {
-                activeHymn = hymnsData.hymns.find(h => h.number === num);
-                if(!activeHymn) return;
-                document.getElementById('viewNum').innerText = "HYMN " + activeHymn.number;
-                document.getElementById('viewTitle').innerText = activeHymn.title;
-                document.getElementById('explorer-screen').classList.remove('active');
-                document.getElementById('details-screen').classList.add('active');
-                this.updateFavIcon();
-                this.setTab('L', document.querySelectorAll('.tab')[0]);
-            },
-
-            showExplorer() {
-                document.getElementById('details-screen').classList.remove('active');
-                document.getElementById('explorer-screen').classList.add('active');
-            },
-
-            setTab(tab, el) {
-                activeTab = tab;
-                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                el.classList.add('active');
-                this.renderContent();
-            },
-
-            renderContent() {
-                const container = document.getElementById('viewContent');
-                let html = "";
-
-                if(activeTab === 'L') {
-                    const chorusHTML = (activeHymn.chorus?.length > 0) 
-                        ? `<div class="chorus-box"><span class="chorus-tag">Chorus</span>${activeHymn.chorus.join('<br>').split('|').join('<br>')}</div>` 
-                        : "";
-                    const mappings = (activeHymn.chorusMapping || []).map(Number);
-
-                    activeHymn.stanzas.forEach((s, i) => {
-                        const stanzaNum = i + 1;
-                        html += `<div class="stanza"><span class="s-num">${stanzaNum}</span>${s.split('|').join('<br>')}</div>`;
-                        if(mappings.length === 0 && stanzaNum === 1) html += chorusHTML;
-                        else if(mappings.includes(stanzaNum)) html += chorusHTML;
-                    });
-                    html += `<div class="amen">AMIN.</div>`;
-                } 
-                else if(activeTab === 'S') {
-                    if(activeHymn.solfas && activeHymn.solfas.length > 0) {
-                        activeHymn.solfas.forEach(solfa => {
-                            const isChorus = solfa.type?.toLowerCase() === 'chorus';
-                            const typeClass = isChorus ? 'chorus' : 'verse';
-                            const labelClass = isChorus ? 'label-chorus' : 'label-verse';
-                            
-                            html += `
-                                <div class="solfa-section ${typeClass}">
-                                    <span class="discovery-label ${labelClass}">${solfa.type || 'Verse Melody'}</span>`;
-                            solfa.syllable.forEach((syl, i) => {
-                                html += `
-                                    <div class="solfa-block">
-                                        <span class="s-syl">${syl}</span>
-                                        <span class="s-not">${solfa.notes[i] || '-'}</span>
-                                    </div>`;
-                            });
-                            html += `</div>`;
-                        });
-                    } else html = `<p style="text-align:center; color:#94a3b8; margin-top:50px;">No solfa data available.</p>`;
-                }
-                else {
-                    html = `<span class="discovery-label label-verse">Discovery: Similar Tunes</span>`;
-                    const related = activeHymn.tune?.numbers || [];
-                    if(related.length > 0) {
-                        related.forEach(num => {
-                            const h = hymnsData.hymns.find(x => x.number === num);
-                            if(h) {
-                                html += `
-                                    <div class="tune-card" onclick="App.openHymn(${h.number})">
-                                        <div class="t-num">${h.number}</div>
-                                        <div style="flex:1">
-                                            <div style="font-weight:700; font-size:12px; text-transform:uppercase;">${h.title}</div>
-                                            <div style="font-size:11px; color:var(--light-text); font-style:italic;">${h.chorus?.[0]?.split('|')[0] || ''}...</div>
-                                        </div>
-                                        <div style="color:var(--primary); font-weight:900;">→</div>
-                                    </div>`;
-                            }
-                        });
-                    } else html += `<p style="font-size:14px; color:var(--light-text)">This hymn has a unique melody.</p>`;
-                }
-                container.innerHTML = html;
-                container.scrollTop = 0;
+            toggleFavFilter() {
+                showOnlyFavs = !showOnlyFavs;
+                document.getElementById('favFilterBtn').classList.toggle('active', showOnlyFavs);
+                this.applyFilters();
             }
         };
 
