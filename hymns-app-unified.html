@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hymns Pro: Master Suite</title>
+    <style>
+        :root {
+            --primary: #2563eb; --primary-dark: #1e40af;
+            --success: #10b981; --danger: #ef4444; --warning: #f59e0b;
+            --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0;
+            --text: #1e293b; --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body, html { height: 100%; margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+        /* --- SCREEN ENGINE --- */
+        .screen { display: none; height: 100vh; flex-direction: column; overflow: hidden; }
+        .screen.active { display: flex; }
+
+        /* --- SHARED UI --- */
+        .header { background: white; padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; z-index: 10; }
+        .btn-icon { background: #f1f5f9; border: none; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .fab { position: fixed; bottom: 30px; right: 20px; width: 56px; height: 56px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4); border: none; z-index: 99; cursor: pointer; }
+
+        /* --- START SCREEN GRID --- */
+        .start-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px; margin-top: auto; margin-bottom: 30px; }
+        .start-card { background: white; padding: 20px 10px; border-radius: 16px; text-align: center; border: 1px solid var(--border); cursor: pointer; transition: transform 0.1s; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .start-card:active { transform: scale(0.95); }
+        .start-card i { font-size: 28px; margin-bottom: 8px; font-style: normal; }
+        .start-card strong { font-size: 13px; color: var(--text); }
+
+        /* --- LISTS --- */
+        .scroll-area { flex: 1; overflow-y: auto; padding: 15px; }
+        .hymn-row { display: flex; align-items: center; padding: 15px; background: white; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); cursor: pointer; }
+        .h-num-badge { font-size: 22px; font-weight: 900; color: #000; min-width: 45px; }
+        .h-info { flex: 1; margin-left: 10px; overflow: hidden; }
+        .h-name { font-weight: 700; display: block; text-transform: uppercase; font-size: 13px; color: var(--text); }
+        .h-sub { color: var(--text-muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* --- VIEWER --- */
+        .viewer-tabs { display: flex; background: white; border-bottom: 1px solid var(--border); }
+        .v-tab { flex: 1; padding: 15px; text-align: center; font-weight: 800; font-size: 11px; color: var(--text-muted); border: none; background: none; cursor: pointer; }
+        .v-tab.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+        .lyrics-body { font-size: 18px; line-height: 1.7; padding-bottom: 80px; }
+        .stanza { margin-bottom: 25px; position: relative; padding-left: 30px; }
+        .s-num { position: absolute; left: 0; color: var(--primary); font-weight: 900; }
+        .chorus-box { background: #eff6ff; padding: 15px; border-radius: 12px; border-left: 4px solid var(--primary); font-style: italic; margin-bottom: 25px; }
+
+        /* --- FORM ELEMENTS --- */
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: #fff; font-family: inherit; }
+        .sticky-footer { background: white; padding: 15px; border-top: 1px solid var(--border); display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 14px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; font-size: 12px; text-transform: uppercase; }
+        .btn-save { background: var(--primary); color: white; }
+        .btn-cancel { background: #f1f5f9; color: var(--text); }
+
+        /* --- TOAST --- */
+        #toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 10px 24px; border-radius: 30px; font-size: 13px; font-weight: 600; opacity: 0; transition: 0.3s; z-index: 1000; pointer-events: none; }
+
+        .search-box { padding: 10px 15px; background: white; border-bottom: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+<div id="toast">Message</div>
+
+<section id="scr-start" class="screen active">
+    <div style="padding: 50px 20px; text-align: center;">
+        <h1 style="font-size: 36px; margin-bottom: 5px;">Hymns <span style="color:var(--primary)">Pro</span></h1>
+        <p style="color: var(--text-muted); font-size: 14px;">Master Management Suite</p>
+    </div>
+    
+    <input type="file" id="import-file" style="display:none" accept=".json" onchange="Core.importData(event)">
+
+    <div class="start-grid">
+        <div class="start-card" onclick="Core.openScreen('explorer')">
+            <i style="color:var(--primary)">📖</i>
+            <strong>Explorer</strong>
+        </div>
+        <div class="start-card" onclick="Core.openScreen('hymn-crud')">
+            <i style="color:var(--success)">📝</i>
+            <strong>Hymn CMS</strong>
+        </div>
+        <div class="start-card" onclick="Core.openScreen('tag-crud')">
+            <i style="color:var(--warning)">🏷️</i>
+            <strong>Categories</strong>
+        </div>
+        <div class="start-card" onclick="document.getElementById('import-file').click()">
+            <i style="color:var(--primary-dark)">📥</i>
+            <strong>Import JSON</strong>
+        </div>
+        <div class="start-card" onclick="Core.export()">
+            <i style="color:var(--text)">📤</i>
+            <strong>Export Data</strong>
+        </div>
+        <div class="start-card" onclick="Core.wipeData()" style="border-color: #fee2e2;">
+            <i style="color:var(--danger)">🧹</i>
+            <strong style="color:var(--danger)">Wipe All</strong>
+        </div>
+    </div>
+</section>
+
+<section id="scr-explorer" class="screen">
+    <div class="header">
+        <button class="btn-icon" onclick="Core.openScreen('start')">🏠</button>
+        <strong id="exp-count">0 Hymns</strong>
+        <div style="width:40px"></div>
+    </div>
+    <div class="search-box">
+        <input type="text" id="exp-search" placeholder="Search number or title..." oninput="Core.renderExplorer()">
+    </div>
+    <div class="scroll-area" id="exp-list"></div>
+</section>
+
+<section id="scr-viewer" class="screen">
+    <div class="header">
+        <button class="btn-icon" onclick="Core.openScreen('explorer')">⬅️</button>
+        <div style="text-align: center;">
+            <div id="view-num" style="font-weight:900; color:var(--primary)">Hymn 00</div>
+            <div id="view-title" style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--text-muted)">TITLE</div>
+        </div>
+        <button class="btn-icon" onclick="Core.editFromViewer()">✏️</button>
+    </div>
+    <div class="viewer-tabs">
+        <button class="v-tab active" id="vtab-L" onclick="Core.setViewTab('L')">LYRICS</button>
+        <button class="v-tab" id="vtab-S" onclick="Core.setViewTab('S')">SOLFAS</button>
+        <button class="v-tab" id="vtab-I" onclick="Core.setViewTab('I')">INFO</button>
+    </div>
+    <div class="scroll-area lyrics-body" id="view-content"></div>
+</section>
+
+<section id="scr-hymn-crud" class="screen">
+    <div class="header">
+        <button class="btn-icon" onclick="Core.openScreen('start')">🏠</button>
+        <strong>Hymn Editor</strong>
+        <button class="btn-icon" style="color:var(--danger)" onclick="Core.deleteHymn()">🗑️</button>
+    </div>
+    <div class="scroll-area">
+        <div style="display: grid; grid-template-columns: 80px 1fr; gap: 10px;">
+            <div class="form-group">
+                <label>Number</label>
+                <input type="number" id="f-num">
+            </div>
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="f-title" placeholder="Hymn Title">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Stanzas (Line break between verses)</label>
+            <textarea id="f-stanzas" style="height: 180px; font-size: 14px;"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Chorus</label>
+            <textarea id="f-chorus" style="height: 80px; font-size: 14px;"></textarea>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+             <div class="form-group"><label>Syllables</label><textarea id="f-syl" style="height:100px; font-size: 12px;"></textarea></div>
+             <div class="form-group"><label>Notes</label><textarea id="f-not" style="height:100px; font-size: 12px;"></textarea></div>
+        </div>
+    </div>
+    <div class="sticky-footer">
+        <button class="btn btn-save" onclick="Core.saveHymn()">SAVE HYMN</button>
+    </div>
+</section>
+
+<section id="scr-tag-crud" class="screen">
+    <div class="header">
+        <button class="btn-icon" onclick="Core.openScreen('start')">🏠</button>
+        <strong>Categories</strong>
+        <div style="width:40px"></div>
+    </div>
+    <div class="search-box">
+        <input type="text" id="tag-search" placeholder="Search category..." oninput="Core.renderTags()">
+    </div>
+    <div class="scroll-area" id="tag-list"></div>
+    <button class="fab" onclick="Core.newTag()">+</button>
+</section>
+
+<script>
+    let db = { hymns: [], tags: [] };
+    let currentHymn = null;
+    let currentViewTab = 'L';
+
+    const Core = {
+        init() {
+            const saved = localStorage.getItem('hymns_pro_data');
+            if (saved) db = JSON.parse(saved);
+            this.renderExplorer();
+            this.renderTags();
+        },
+
+        openScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('scr-' + id).classList.add('active');
+            window.scrollTo(0,0);
+        },
+
+        toast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.opacity = 1;
+            setTimeout(() => t.style.opacity = 0, 2000);
+        },
+
+        persist() {
+            localStorage.setItem('hymns_pro_data', JSON.stringify(db));
+        },
+
+        // --- DATA MGMT ---
+        importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.hymns && data.tags) {
+                        db = data;
+                        this.persist();
+                        this.renderExplorer();
+                        this.renderTags();
+                        this.toast("Data Imported!");
+                    } else { alert("Invalid File Structure"); }
+                } catch(err) { alert("Error loading JSON"); }
+            };
+            reader.readAsText(file);
+        },
+
+        export() {
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `hymns-pro-export-${new Date().toLocaleDateString().replace(/\//g,'-')}.json`;
+            a.click();
+            this.toast("Exported");
+        },
+
+        wipeData() {
+            if(confirm("Wipe all locally saved data? Make sure you exported first!")) {
+                db = { hymns: [], tags: [] };
+                localStorage.removeItem('hymns_pro_data');
+                this.renderExplorer();
+                this.renderTags();
+                this.toast("Memory Cleared");
+            }
+        },
+
+        // --- EXPLORER & VIEWER ---
+        renderExplorer() {
+            const q = document.getElementById('exp-search').value.toLowerCase();
+            const filtered = db.hymns.filter(h => h.number.toString().includes(q) || h.title.toLowerCase().includes(q));
+            document.getElementById('exp-count').innerText = `${db.hymns.length} Hymns`;
+            
+            document.getElementById('exp-list').innerHTML = filtered.map(h => `
+                <div class="hymn-row" onclick="Core.viewHymn(${h.number})">
+                    <div class="h-num-badge">${h.number}</div>
+                    <div class="h-info">
+                        <span class="h-name">${h.title}</span>
+                        <span class="h-sub">${h.stanzas[0]?.split('|')[0] || 'No lyrics...'}</span>
+                    </div>
+                </div>
+            `).join('');
+        },
+
+        viewHymn(num) {
+            currentHymn = db.hymns.find(h => h.number === num);
+            if(!currentHymn) return;
+            document.getElementById('view-num').innerText = "Hymn " + currentHymn.number;
+            document.getElementById('view-title').innerText = currentHymn.title;
+            this.setViewTab('L');
+            this.openScreen('viewer');
+        },
+
+        setViewTab(t) {
+            currentViewTab = t;
+            document.querySelectorAll('.v-tab').forEach(b => b.classList.toggle('active', b.id === 'vtab-'+t));
+            const out = document.getElementById('view-content');
+            let html = "";
+
+            if (t === 'L') {
+                currentHymn.stanzas.forEach((s, i) => {
+                    html += `<div class="stanza"><span class="s-num">${i+1}</span>${s.split('|').join('<br>')}</div>`;
+                    if (i === 0 && currentHymn.chorus?.length && currentHymn.chorus[0] !== "") {
+                        html += `<div class="chorus-box">${currentHymn.chorus.join('<br>').split('|').join('<br>')}</div>`;
+                    }
+                });
+            } else if (t === 'S') {
+                const s = currentHymn.solfas?.[0];
+                if (s && s.syllable?.length) {
+                    s.syllable.forEach((syll, i) => {
+                        html += `<div style="margin-bottom:8px; border-bottom:1px solid #f1f5f9; padding-bottom:4px;">
+                            <small style="color:var(--text-muted)">${syll}</small><br>
+                            <b style="color:var(--primary); font-family:monospace">${s.notes[i] || '--'}</b>
+                        </div>`;
+                    });
+                } else html = "<p style='text-align:center; color:var(--text-muted)'>No solfa data</p>";
+            } else {
+                html = `<p><b>Tune:</b> ${currentHymn.tune?.numbers?.join(', ') || 'Standard'}</p>`;
+            }
+            out.innerHTML = html;
+        },
+
+        // --- HYMN CRUD ---
+        editFromViewer() {
+            const h = currentHymn;
+            document.getElementById('f-num').value = h.number;
+            document.getElementById('f-title').value = h.title;
+            document.getElementById('f-stanzas').value = h.stanzas.map(s => s.split('|').join('\n')).join('\n\n');
+            document.getElementById('f-chorus').value = (h.chorus || []).join('\n').split('|').join('\n');
+            document.getElementById('f-syl').value = (h.solfas?.[0]?.syllable || []).join('\n');
+            document.getElementById('f-not').value = (h.solfas?.[0]?.notes || []).join('\n');
+            this.openScreen('hymn-crud');
+        },
+
+        saveHymn() {
+            const num = parseInt(document.getElementById('f-num').value);
+            if(!num) return alert("Number is required");
+
+            const hymn = {
+                number: num,
+                title: document.getElementById('f-title').value.toUpperCase().trim(),
+                stanzas: document.getElementById('f-stanzas').value.split(/\n\n+/).map(block => block.split('\n').map(l=>l.trim()).filter(l=>l).join('|')),
+                chorus: document.getElementById('f-chorus').value.split('\n').map(l=>l.trim()).filter(l=>l).join('|').split('\n'),
+                solfas: [{
+                    syllable: document.getElementById('f-syl').value.split('\n').filter(l=>l.trim()),
+                    notes: document.getElementById('f-not').value.split('\n').filter(l=>l.trim())
+                }]
+            };
+
+            const idx = db.hymns.findIndex(h => h.number === num);
+            if(idx > -1) db.hymns[idx] = hymn; else db.hymns.push(hymn);
+            db.hymns.sort((a,b)=>a.number - b.number);
+            this.persist();
+            this.renderExplorer();
+            this.toast("Hymn Saved");
+            this.openScreen('explorer');
+        },
+
+        deleteHymn() {
+            const num = parseInt(document.getElementById('f-num').value);
+            if(confirm("Delete Hymn " + num + "?")) {
+                db.hymns = db.hymns.filter(h => h.number !== num);
+                this.persist();
+                this.renderExplorer();
+                this.openScreen('explorer');
+            }
+        },
+
+        // --- TAGS CRUD ---
+        renderTags() {
+            const q = document.getElementById('tag-search').value.toLowerCase();
+            const filtered = db.tags.filter(t => t.title.toLowerCase().includes(q));
+            document.getElementById('tag-list').innerHTML = filtered.map(t => `
+                <div class="hymn-row">
+                    <div class="h-info">
+                        <span class="h-name">${t.title}</span>
+                        <span class="h-sub">${t.items?.length || 0} Hymns</span>
+                    </div>
+                    <button class="btn-icon" onclick="Core.deleteTag('${t.id}')">🗑️</button>
+                </div>
+            `).join('');
+        },
+
+        newTag() {
+            const title = prompt("Category Name:");
+            if(!title) return;
+            db.tags.unshift({ id: 'tag-'+Date.now(), title: title.trim(), items: [], phrase: "" });
+            this.persist();
+            this.renderTags();
+        },
+
+        deleteTag(id) {
+            if(confirm("Delete category?")) {
+                db.tags = db.tags.filter(t => t.id !== id);
+                this.persist();
+                this.renderTags();
+            }
+        }
+    };
+
+    window.onload = () => Core.init();
+</script>
+</body>
+</html>

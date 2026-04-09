@@ -1,4 +1,92 @@
+######
+sslmova.csl (AI accounts)
+ChatGPT (https://chatgpt.com/), Gemini (https://gemini.google.com/)[my 3rd fav], Grok(grok.com)[my 2nd fav], DeepSeek (https://chat.deepseek.com/)[my new fav], Claude (https://claude.ai/) - not signed up yet
+## Started the Vibe Coding versions with Gemini (After my own coded version v1)
+Majority of the starting was with Gemini (
+
+
+
 https://www.cshymns.sogapps.com/hymnBook/hymns/English
+(I contacted them to request the json data for the hymns)
+check the end of this file for the details
+
+11:10 AM 4/6/2026
+### now working on the full app using DeepSeek (https://chat.deepseek.com/)
+name of chat = 'C&S Tunes and Solfa App Full'
+Something I noticed, because of the updates in the json structure, some hymns that I have added their solfa before do not have solfa now...So I'll have to update that (e.g. 20,...check out the common ones from past json data)
+Also, looking at the common tunes pattern (from page 6, check page 13 precisely)
+some hymns have unique tunes, no other hymns like them 
+e.g. 20, 88, 93
+ALSO VERY IMPORTANT..Since the app is going to serve both yoruba and english audiences, I guess we will have to find a way of interpreting where neccessary
+1. Hymns lyrics and titles
+2. Hymn Sections headings
+
+
+
+...new to add to (common-tunes-crud.html)
+make the filter of the common_tunes so you can check more than one filter at a particular time, 
+on the common_tunes list on the first screen, beside the displayed master_hymn, I want it to show the heart icon for favorites then show the count of hymns selected as favorites for that particular common tune.
+
+Also for each common_tune editor screen, 
+beside the Attached Hymns (2) count, let's also have a favorite count - a heart icon and a count of the favourites beside it.
+
+Lets also have it in the favorites modal, the count of the favorites
+
+(done by deepseek - name = Hymns CMS - multi-filter-common-tunes-crud-html)
+
+update coming up for hymns-crud.html - Give this to grok
+### 
+-Rearrangement of tabs in preview
+lyrics, common tune, solfas, info
+- for the other filters modal, for the common_tune list, let the currently selected common_tune from list be indicated, enable it to have selection of multiple tunes..it can be checked too like the chips, Also add an option of no tune (for hymns not attached to any tune yet)
+- for the info tab, we should add display the section the hymn belongs to 
+- in the list of the hymns on the left, I also want to be able to show the hymn section that the hymn falls under
+To get the sections available in the json data, this is how its structured 
+done...but a little fix..still on grok
+add this: for the common-tunes-crud.html
+on the first screen, for the filter, add 'master'(those that have set/not set a master hymn)
+
+
+Magic instruction/word with Gemini:
+Let me paste the current code...maintain it...only update where neccessary
+
+4:07 AM 4/5/2026
+Wanted to add the 'other filters' feature in the hymns-crud.html,
+Started with Gemini, to ChatGPT, but Grok help me do it well,
+we also updated the common-tunes-crud.html, we added a 4th button/feature - Filter (to see combination/intersection of tunes - i.e. hymns present in multiple tunes)
+
+1:19 AM 4/5/2026
+After looking at the Common tunes and the solfas I added, there had to be an adjustment, so I saved the progress at that point with my original solfa (Hymns-v3-before-Meter-Solfa-Correction)
+--currently doing is the meter and solfa alignment
+Hymns Corrected: 3,
+
+1:16 PM 4/4/2026
+latest idea on Common tunes usage
+we are thinking we should have "favorites", then also "set-favorite"
+So now the added hymns for the tunes will have like a heart icon where we can set them as favourite (or even a bulk option for setting/unsetting from favourites)
+So the idea is the user can be able to set and unset as favorite. So we have 
+favorites (multiple), then
+set-favorite (single) set manually by the user.
+
+So the set favorite if already set by the user is the tune that will be set for use for all that specific common tune wherever its referenced.
+
+e.g for CM's if I set the "set-favorite" to 355, whenever a hymn under the CM is viewed in the Hymns Explorer, the 355 will be the featured tune proposed to the user to use
+
+But assuming the user has not add a "set-favorite" for the Common Tune e.g CM, 
+the system automatically/randomly picks one out of the favorites (hymns added/ticked/checked as favorite) and sets it as the featured tune proposed to the user
+
+But if we do not have any favorites yet, the system just picks any hymn from the common tunes list and sets it as the featured tune/proposed hymn 
+
+Do you understand this intention?
+
+
+
+
+### Bookmark of actual points - Chatting with Gemini
+1. The "Memory" Command (Internal Bookmark)
+I have added this version of the code and our current progress to my long-term memory (User Summary).
+
+How to use it: Next time you start a new chat, simply say: "Hey, bring up the hymns-translation.html code we worked on," and I will be able to retrieve the exact logic, glossary features, and UI structure we just built.
 
 
 NB: Consult the yoruba hymn index..for the real hymn Titles for yoruba
@@ -141,3 +229,27 @@ Also based on number of lines in the verse that the hymn has
 I've not gotten these tunes/solfas well:
 565 (onward christian soldiers)
 628
+
+
+
+
+
+REQUEST FOR JSON DATA
+######################
+Sent 9:20 AM 4/5/2026
+Segun(sslmova.me@gmail.com)
+
+Good day,
+
+I hope this message finds you well.
+
+First, I would like to commend your team for the excellent work you’ve done in making hymn lyrics accessible on your platform.
+
+I am a web developer currently working on a project related to C&S Hymns, aimed at providing additional functionality and improving accessibility beyond what is currently available in existing applications.
+
+I would like to kindly inquire if it would be possible to obtain the hymn data in JSON format. If this is something you offer, I would also appreciate any information regarding the terms, licensing, or associated costs.
+
+Thank you very much for your time and consideration. I look forward to your response.
+
+Kind regards,
+Segun Adebayo

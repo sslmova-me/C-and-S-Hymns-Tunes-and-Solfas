@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Hymns Pro | Tune Studio</title>
+    <style>
+        :root {
+            --primary: #2563eb; --primary-light: #eff6ff; --success: #10b981; --warning: #f59e0b;
+            --danger: #ef4444; --bg: #f8fafc; --card: #ffffff; --text-main: #0f172a;
+            --text-muted: #64748b; --border: #e2e8f0; --radius: 16px; --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { 
+            margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        header { padding: 15px 20px; background: var(--bg); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); z-index: 100; }
+        header h1 { font-size: 20px; font-weight: 800; margin: 0; }
+
+        .sticky-top { position: sticky; top: 0; background: var(--bg); padding-bottom: 10px; z-index: 50; }
+
+        .header-stats { display: flex; gap: 12px; margin-right: 10px; align-items: center; }
+        .stat-mini { display: flex; flex-direction: column; align-items: flex-end; }
+        .stat-mini span:first-child { font-size: 14px; font-weight: 800; line-height: 1; color: var(--text-main); }
+        .stat-mini span:last-child { font-size: 8px; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+
+        main { flex: 1; overflow-y: auto; padding: 15px 15px 100px; scroll-behavior: smooth; }
+        .screen { display: none; animation: fadeIn 0.2s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .search-input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 15px; margin-bottom: 10px; box-shadow: var(--shadow); outline: none; }
+        .search-input:focus { border-color: var(--primary); }
+        
+        .tune-card { background: var(--card); padding: 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--border); cursor: pointer; transition: transform 0.1s; }
+        .tune-card:active { transform: scale(0.98); }
+        .flex { display: flex; justify-content: space-between; align-items: center; }
+
+        .audit-box { background: #fff7ed; padding: 12px; border-radius: 12px; border: 1px solid #fed7aa; margin-bottom: 15px; }
+        .batch-box { background: var(--primary-light); border: 1px dashed var(--primary); border-radius: 12px; padding: 12px; margin-bottom: 20px; }
+
+        .add-icon { color: var(--success); font-weight: 800; cursor: pointer; padding: 5px 10px; background: #ecfdf5; border-radius: 6px; }
+        .rem-icon { color: var(--danger); font-weight: 800; cursor: pointer; padding: 5px 10px; background: #fef2f2; border-radius: 6px; }
+        
+        .fav-icon, .master-icon { cursor: pointer; padding: 5px; font-size: 16px; transition: 0.2s; filter: grayscale(1); opacity: 0.3; }
+        .fav-icon.active, .master-icon.active { filter: grayscale(0); opacity: 1; }
+
+        .featured-slot { background: #fffbeb; border: 2px solid #fde68a; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+
+        .editor-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 768px) { .editor-grid { grid-template-columns: 1fr 1fr; } }
+
+        .panel-label { display: block; font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px; }
+        .list-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow-y: auto; max-height: 320px; }
+
+        .list-item { 
+            padding: 12px 14px; 
+            border-bottom: 1px solid var(--border); 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            font-size: 14px; 
+        }
+        .list-item:last-child { border-bottom: none; }
+
+        .filter-bar { display: flex; gap: 5px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 5px; }
+        .pill { padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); font-size: 11px; font-weight: 700; background: white; cursor: pointer; white-space: nowrap; }
+        .pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .tab-container { display: flex; background: #f1f5f9; border-radius: 12px; padding: 4px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; text-align: center; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .tab-btn.active { background: white; box-shadow: var(--shadow); }
+
+        .filter-tune-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+        }
+        .filter-tune-row:last-child { border-bottom: none; }
+        .filter-tune-row input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--primary); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: none; z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal { background: white; width: 92%; max-width: 450px; border-radius: 24px; padding: 20px; max-height: 85vh; display: flex; flex-direction: column; }
+
+        .btn-primary { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 12px; width: 100%; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
+        .btn-primary:active { opacity: 0.8; }
+        
+        nav { 
+            position: fixed; bottom: 0; left: 0; right: 0; background: white; 
+            border-top: 1px solid var(--border); display: flex; justify-content: space-around; 
+            padding: 12px 10px 30px; z-index: 100; 
+        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: var(--text-muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item svg { width: 22px; height: 22px; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">Tune Registry</h1>
+        <div style="display: flex; align-items: center;">
+            <div class="header-stats">
+                <div class="stat-mini"><span id="hs-sets">0</span><span>Sets</span></div>
+                <div class="stat-mini"><span id="hs-left" style="color:var(--danger)">0</span><span>Left</span></div>
+            </div>
+            <button onclick="App.showStats()" style="background:none; border:none; color:var(--primary); cursor:pointer">
+                <svg style="width:24px" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="mainScrollArea">
+        <!-- Home -->
+        <div id="scr-home" class="screen active">
+            <div class="sticky-top">
+                <input type="text" id="mainSearch" class="search-input" placeholder="Search saved tunes..." onkeyup="App.renderTunes()">
+                <div class="filter-bar">
+                    <div class="pill active" id="f-new" onclick="App.setMainSort('new')">Newest</div>
+                    <div class="pill" id="f-alpha" onclick="App.setMainSort('alpha')">A - Z</div>
+                    <div class="pill" id="f-count" onclick="App.setMainSort('count')">Most Hymns</div>
+                </div>
+            </div>
+            <div id="tunes-list"></div>
+        </div>
+
+        <!-- Editor -->
+        <div id="scr-editor" class="screen">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                <h2 style="margin:0; font-size:18px">Editor</h2>
+                <button onclick="UI.switch('home')" style="border:none; background:none; font-weight:700; color:var(--danger)">Cancel</button>
+            </div>
+
+            <label class="panel-label">Tune Name</label>
+            <input type="text" id="tuneName" class="search-input" placeholder="e.g. ST. ANNE">
+            
+            <label class="panel-label">Description</label>
+            <input type="text" id="tuneDesc" class="search-input" placeholder="e.g. CM (8.6.8.6)">
+
+            <div class="audit-box">
+                <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; color:#9a3412; margin-bottom:8px"><span>🔍 GAP FINDER</span> <span id="pCountAudit">Pasted: 0</span></div>
+                <div style="display:flex; gap:8px">
+                    <input type="text" id="bulkIn" placeholder="1, 5, 20..." class="search-input" style="margin:0; font-size:13px" oninput="App.updatePCount('audit')">
+                    <button onclick="App.runAudit()" style="background:#ea580c; color:white; border:none; border-radius:8px; padding:0 12px; font-weight:700">Check</button>
+                </div>
+                <div id="auditRes" style="font-size:11px; margin-top:8px; font-weight:700"></div>
+            </div>
+
+            <div class="batch-box">
+                <span class="panel-label" style="color:var(--primary)">Bulk Link Hymns</span>
+                <div style="display:flex; gap:8px; margin-top:8px">
+                    <input type="text" id="batchIn" placeholder="e.g. 10, 15, 22" class="search-input" style="margin:0; background:white" oninput="App.updatePCount('batch')">
+                    <button onclick="App.runBatchAdd()" style="background:var(--primary); color:white; border:none; border-radius:8px; padding:0 20px; font-weight:700">Add</button>
+                </div>
+            </div>
+
+            <div class="editor-grid">
+                <!-- Left: Available Hymns -->
+                <div>
+                    <label class="panel-label">Hymn Database (Available)</label>
+                    <input type="text" id="dbSearch" class="search-input" placeholder="Search numbers or title..." onkeyup="App.renderDB()">
+                    <div id="dbList" class="list-box"></div>
+                </div>
+
+                <!-- Right: Attached Hymns (UPDATED with search bar) -->
+                <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+                        <label class="panel-label">Attached Hymns (<span id="selCount">0</span>)</label>
+                        <div class="filter-bar" style="margin:0">
+                            <div class="pill active" id="s-num" onclick="App.setEditSort('num')">#</div>
+                            <div class="pill" id="s-alpha" onclick="App.setEditSort('alpha')">A-Z</div>
+                            <div class="pill" id="s-favs" onclick="App.setEditSort('favs')">❤️ Favs</div>
+                        </div>
+                    </div>
+
+                    <!-- NEW: Search bar for attached hymns -->
+                    <input type="text" id="attachedSearch" class="search-input" placeholder="Search attached hymns..." style="margin-bottom:8px;" onkeyup="App.filterAttached()">
+
+                    <button onclick="App.openExploreFavs()" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:11px; font-weight:800; background:white; margin-bottom:10px; color:var(--primary)">EXPLORE FAVORITES ✨</button>
+
+                    <div id="masterSlot"></div>
+                    <div id="selectedList" class="list-box"></div>
+                </div>
+            </div>
+
+            <button class="btn-primary" onclick="App.save()" style="margin-top:20px; margin-bottom:40px">Save Tune Configuration</button>
+        </div>
+
+        <!-- Orphans -->
+        <div id="scr-orphans" class="screen">
+            <div class="sticky-top">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+                    <h2 style="margin:0; font-size:20px">Orphaned Hymns</h2>
+                    <div style="font-size:12px; font-weight:800; color:var(--text-muted)">Unassigned: <span id="orphanCount">0</span></div>
+                </div>
+                <input type="text" id="unSearch" class="search-input" placeholder="Search orphans..." onkeyup="App.renderOrphans()">
+            </div>
+            <div id="unList" style="display:flex; flex-direction:column; gap:10px"></div>
+        </div>
+
+        <!-- Filter Screen -->
+        <div id="scr-filter" class="screen">
+            <div class="sticky-top">
+                <h2 style="margin:0 0 15px 0; font-size:20px">Tune Filter</h2>
+
+                <div class="tab-container">
+                    <div class="tab-btn active" id="tab-single" onclick="App.switchFilterTab(0)">Search Hymn</div>
+                    <div class="tab-btn" id="tab-multi" onclick="App.switchFilterTab(1)">Multi-Tune Intersection</div>
+                </div>
+
+                <div id="filter-tab-0">
+                    <input type="text" id="singleHymnSearch" class="search-input" placeholder="Type hymn number, title or lyric..." onkeyup="if(event.key==='Enter') App.searchSingleHymn()">
+                    <div id="singleHymnResults"></div>
+                </div>
+
+                <div id="filter-tab-1" style="display:none;">
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px">Select tunes to find hymns common to all of them</p>
+                    <div id="tuneFilterList" class="list-box" style="height:320px"></div>
+                    <button onclick="App.applyFilter()" class="btn-primary" style="margin-top:15px">Show Common Hymns</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Results -->
+        <div id="scr-filter-results" class="screen">
+            <div class="sticky-top" style="display:flex; align-items:center; gap:10px; padding:10px 15px; background:var(--bg); border-bottom:1px solid var(--border);">
+                <button onclick="UI.switch('filter')" style="background:none; border:none; font-size:28px; padding:0 8px; line-height:1;">←</button>
+                <h2 style="margin:0; font-size:18px; flex:1">Filter Results</h2>
+            </div>
+
+            <div id="filterStats" style="background:#f0f9ff; border-radius:12px; padding:12px; margin:15px; margin-bottom:10px">
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:8px">
+                    <span id="filterTuneCount">0 tunes</span>
+                    <span id="filterCommonCount">0 common hymns</span>
+                </div>
+                <div style="font-size:11px; color:var(--text-muted)">
+                    Total unique: <b id="filterUnionCount">0</b> | Overlap: <b id="filterOverlapPct">0%</b>
+                </div>
+            </div>
+
+            <div id="filterResults" style="padding:0 15px;"></div>
+        </div>
+    </main>
+
+    <!-- Modals unchanged -->
+    <div class="modal-overlay" id="assignModal" onclick="this.style.display='none'">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 id="assignTitle" style="margin-top:0; font-size:16px">Assign Hymn</h3>
+            <p style="font-size:12px; color:var(--text-muted)">Choose a tune set to add this hymn to:</p>
+            <div id="tuneAssignList" class="list-box" style="height:280px; margin-bottom:15px"></div>
+            <button class="btn-primary" style="background:var(--border); color:var(--text-main)" onclick="document.getElementById('assignModal').style.display='none'">Cancel</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="favModal" onclick="this.style.display='none'">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px">
+                <h3 style="margin:0">Manage Favorites</h3>
+                <span onclick="document.getElementById('favModal').style.display='none'" style="font-weight:900; cursor:pointer">✕</span>
+            </div>
+            <input type="text" id="favSearch" class="search-input" placeholder="Filter favorites..." onkeyup="App.renderFavModal()">
+            <div id="favModalList" class="list-box" style="flex:1"></div>
+            <div style="display:flex; gap:10px; margin-top:15px">
+                <button class="btn-primary" style="background:var(--success)" onclick="App.bulkFav(true)">Heart All</button>
+                <button class="btn-primary" style="background:var(--danger)" onclick="App.bulkFav(false)">Clear All</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="stModal" onclick="this.style.display='none'">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h3 style="margin-top:0">Dashboard Stats</h3>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px" id="statsGrid"></div>
+            <button class="btn-primary" style="margin-top:20px" onclick="document.getElementById('stModal').style.display='none'">Close</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="nav-item active" id="nav-home" onclick="UI.switch('home')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            Registry
+        </div>
+        <div class="nav-item" onclick="App.newTune()">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+            Create
+        </div>
+        <div class="nav-item" id="nav-orphans" onclick="UI.switch('orphans')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Orphans
+        </div>
+        <div class="nav-item" id="nav-filter" onclick="UI.switch('filter')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 4h18M3 10h18M3 16h10"></path></svg>
+            Filter
+        </div>
+    </nav>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], common_tunes: [] };
+        let selectedNums = [], favoriteNums = [], masterFavorite = null;
+        let editingId = null, mainSort = 'new', editSort = 'num';
+        let selectedTuneIdsForFilter = [];
+        let currentFilterTab = 0;
+
+        const UI = {
+            switch(id) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(t => t.classList.remove('active'));
+                document.getElementById('scr-' + id).classList.add('active');
+                if(id !== 'editor') document.getElementById('nav-' + id).classList.add('active');
+
+                document.getElementById('header-title').innerText = 
+                    id === 'home' ? "Tune Registry" : 
+                    id === 'editor' ? "Editor" : 
+                    id === 'orphans' ? "Orphans" : 
+                    id === 'filter' ? "Filter" : "Filter Results";
+
+                document.getElementById('mainScrollArea').scrollTop = 0;
+
+                if(id === 'orphans') App.renderOrphans();
+                if(id === 'filter') App.renderFilterTunes();
+            }
+        };
+
+        const App = {
+            init() {
+                if(!db.common_tunes) db.common_tunes = [];
+                this.renderTunes();
+                this.updateStats();
+                this.renderDB();
+            },
+
+            updateStats() {
+                const total = db.hymns.length;
+                const taggedSet = new Set();
+                db.common_tunes.forEach(t => t.hymnNumbers.forEach(n => taggedSet.add(n)));
+                const unassignedCount = total - taggedSet.size;
+                
+                document.getElementById('hs-sets').innerText = db.common_tunes.length;
+                document.getElementById('hs-left').innerText = unassignedCount;
+                document.getElementById('orphanCount').innerText = unassignedCount;
+                
+                document.getElementById('statsGrid').innerHTML = `
+                    <div style="text-align:center; padding:10px; background:#f1f5f9; border-radius:10px"><b>${total}</b><br><small>TOTAL</small></div>
+                    <div style="text-align:center; padding:10px; background:#f1f5f9; border-radius:10px"><b>${db.common_tunes.length}</b><br><small>SETS</small></div>
+                    <div style="text-align:center; padding:10px; background:#dcfce7; border-radius:10px"><b style="color:var(--success)">${taggedSet.size}</b><br><small>TAGGED</small></div>
+                    <div style="text-align:center; padding:10px; background:#fee2e2; border-radius:10px"><b style="color:var(--danger)">${unassignedCount}</b><br><small>LEFT</small></div>
+                `;
+            },
+
+            renderTunes() {
+                const q = document.getElementById('mainSearch').value.toLowerCase();
+                let list = [...db.common_tunes];
+                if(q) list = list.filter(t => t.name.toLowerCase().includes(q) || (t.description && t.description.toLowerCase().includes(q)));
+                
+                if(mainSort === 'alpha') list.sort((a,b) => a.name.localeCompare(b.name));
+                else if(mainSort === 'count') list.sort((a,b) => b.hymnNumbers.length - a.hymnNumbers.length);
+                else list.sort((a,b) => b.id.localeCompare(a.id));
+
+                document.getElementById('tunes-list').innerHTML = list.map(t => {
+                    const masterHymn = t.masterFavorite ? db.hymns.find(h => h.number === t.masterFavorite) : null;
+                    return `
+                    <div class="tune-card" onclick="App.editTune('${t.id}')">
+                        <div class="flex">
+                            <div>
+                                <div style="font-weight:800; font-size:16px">${t.name}</div>
+                                <div style="font-size:11px; color:var(--text-muted); margin-top:2px">${t.description || 'No description'}</div>
+                            </div>
+                            <div style="font-size:10px; font-weight:800; color:var(--primary)">${t.hymnNumbers.length} ITEMS</div>
+                        </div>
+                        ${masterHymn ? `
+                            <div style="margin-top:8px; padding-top:8px; border-top:1px solid #f1f5f9; display:flex; align-items:center; gap:6px">
+                                <span style="font-size:12px">⭐</span>
+                                <span style="font-size:12px; font-weight:700">#${masterHymn.number}</span>
+                                <span style="font-size:12px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis">${masterHymn.title}</span>
+                            </div>
+                        ` : ''}
+                    </div>`;
+                }).join('');
+            },
+
+            renderDB() {
+                const q = document.getElementById('dbSearch').value.toLowerCase().trim();
+                const currentAttached = new Set(selectedNums);
+                
+                let list = db.hymns.filter(h => 
+                    !currentAttached.has(h.number) && 
+                    (h.title.toLowerCase().includes(q) || h.number.toString().includes(q))
+                ).slice(0, 50);
+
+                document.getElementById('dbList').innerHTML = list.map(h => `
+                    <div class="list-item">
+                        <span><b>#${h.number}</b> ${h.title}</span>
+                        <span class="add-icon" onclick="App.addManual(${h.number}); event.stopImmediatePropagation();">+</span>
+                    </div>
+                `).join('') || '<div style="padding:30px; text-align:center; color:var(--text-muted)">No available hymns</div>';
+            },
+
+            renderOrphans() {
+                const taggedSet = new Set();
+                db.common_tunes.forEach(t => t.hymnNumbers.forEach(n => taggedSet.add(n)));
+                const q = document.getElementById('unSearch').value.toLowerCase();
+                const list = db.hymns.filter(h => !taggedSet.has(h.number) && (h.title.toLowerCase().includes(q) || h.number.toString().includes(q)));
+                
+                document.getElementById('unList').innerHTML = list.map(h => `
+                    <div class="tune-card flex">
+                        <span><b>#${h.number}</b> ${h.title}</span>
+                        <button onclick="App.openAssignModal(${h.number}); event.stopImmediatePropagation()" style="background:var(--primary-light); color:var(--primary); border:none; padding:6px 12px; border-radius:8px; font-weight:700; font-size:11px">Assign</button>
+                    </div>
+                `).join(list.length ? '' : '<div style="text-align:center; padding:40px; color:var(--text-muted)">No orphans found</div>');
+            },
+
+            newTune() {
+                editingId = null; selectedNums = []; favoriteNums = []; masterFavorite = null;
+                document.getElementById('tuneName').value = ""; 
+                document.getElementById('tuneDesc').value = "";
+                document.getElementById('attachedSearch').value = "";
+                this.renderSelected(); 
+                UI.switch('editor');
+            },
+
+            editTune(id) {
+                const t = db.common_tunes.find(x => x.id === id);
+                if (!t) return;
+                editingId = id; 
+                selectedNums = [...(t.hymnNumbers || [])];
+                favoriteNums = [...(t.favorites || [])]; 
+                masterFavorite = t.masterFavorite || null;
+                document.getElementById('tuneName').value = t.name;
+                document.getElementById('tuneDesc').value = t.description || "";
+                document.getElementById('attachedSearch').value = "";
+                this.renderSelected(); 
+                UI.switch('editor');
+            },
+
+            addManual(n) {
+                if(!selectedNums.includes(n)) {
+                    selectedNums.push(n);
+                    this.renderSelected();
+                    this.renderDB();
+                }
+            },
+
+            removeHymn(n) { 
+                selectedNums = selectedNums.filter(x => x !== n); 
+                favoriteNums = favoriteNums.filter(x => x !== n);
+                if(masterFavorite === n) masterFavorite = null;
+                this.renderSelected(); 
+                this.renderDB();
+            },
+
+            toggleFavorite(n) {
+                if(favoriteNums.includes(n)) favoriteNums = favoriteNums.filter(x => x !== n);
+                else favoriteNums.push(n);
+                this.renderSelected();
+            },
+
+            setMaster(n) {
+                masterFavorite = (masterFavorite === n) ? null : n;
+                this.renderSelected();
+            },
+
+            openExploreFavs() {
+                document.getElementById('favModal').style.display = 'flex';
+                this.renderFavModal();
+            },
+
+            renderFavModal() {
+                const q = document.getElementById('favSearch').value.toLowerCase();
+                const list = favoriteNums.map(n => db.hymns.find(h => h.number === n)).filter(h => h && (h.title.toLowerCase().includes(q) || h.number.toString().includes(q)));
+                document.getElementById('favModalList').innerHTML = list.length ? list.map(h => `
+                    <div class="list-item">
+                        <span><b>#${h.number}</b> ${h.title}</span>
+                        <span class="rem-icon" onclick="App.toggleFavorite(${h.number}); App.renderFavModal(); event.stopImmediatePropagation();">✕</span>
+                    </div>
+                `).join('') : '<div style="padding:20px; text-align:center; color:var(--text-muted)">No favorites marked</div>';
+            },
+
+            bulkFav(add) {
+                if(add) favoriteNums = [...new Set([...favoriteNums, ...selectedNums])];
+                else favoriteNums = [];
+                this.renderSelected();
+                this.renderFavModal();
+            },
+
+            // NEW: Filter function for attached hymns
+            filterAttached() {
+                this.renderSelected();
+            },
+
+            renderSelected() {
+                const searchTerm = (document.getElementById('attachedSearch').value || "").toLowerCase().trim();
+                
+                document.getElementById('selCount').innerText = selectedNums.length;
+                let list = selectedNums.map(n => db.hymns.find(h => h.number === n)).filter(Boolean);
+
+                // Apply search filter
+                if (searchTerm) {
+                    list = list.filter(h => 
+                        h.number.toString().includes(searchTerm) || 
+                        h.title.toLowerCase().includes(searchTerm)
+                    );
+                }
+
+                const mSlot = document.getElementById('masterSlot');
+                if (masterFavorite) {
+                    const mHymn = db.hymns.find(h => h.number === masterFavorite);
+                    mSlot.innerHTML = `
+                        <div class="panel-label" style="color:var(--warning)">⭐ Set Favorite (Pinned)</div>
+                        <div class="featured-slot flex">
+                            <span><b>#${mHymn.number}</b> ${mHymn.title}</span>
+                            <span class="master-icon active" onclick="App.setMaster(${mHymn.number}); event.stopImmediatePropagation()">⭐</span>
+                        </div>`;
+                } else { 
+                    mSlot.innerHTML = '<div style="font-size:10px; color:var(--text-muted); margin-bottom:10px; text-align:center">Tap ⭐ on a hymn to pin it.</div>'; 
+                }
+
+                if(editSort === 'alpha') list.sort((a,b) => a.title.localeCompare(b.title));
+                else if(editSort === 'favs') list = list.filter(h => favoriteNums.includes(h.number));
+                else list.sort((a,b) => a.number - b.number);
+
+                document.getElementById('selectedList').innerHTML = list.map(h => `
+                    <div class="list-item">
+                        <div style="flex:1"><b>#${h.number}</b> ${h.title}</div>
+                        <div style="display:flex; align-items:center; gap:8px">
+                            <span class="fav-icon ${favoriteNums.includes(h.number) ? 'active' : ''}" onclick="App.toggleFavorite(${h.number}); event.stopImmediatePropagation()">❤️</span>
+                            <span class="master-icon ${masterFavorite === h.number ? 'active' : ''}" onclick="App.setMaster(${h.number}); event.stopImmediatePropagation()">⭐</span>
+                            <span class="rem-icon" onclick="App.removeHymn(${h.number}); event.stopImmediatePropagation()">×</span>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            setMainSort(m) { 
+                mainSort = m; 
+                document.querySelectorAll('#scr-home .pill').forEach(p => p.classList.remove('active')); 
+                document.getElementById('f-'+m).classList.add('active'); 
+                this.renderTunes(); 
+            },
+
+            setEditSort(m) { 
+                editSort = m; 
+                document.querySelectorAll('#scr-editor .pill').forEach(p => p.classList.remove('active')); 
+                document.getElementById('s-'+m).classList.add('active'); 
+                this.renderSelected(); 
+            },
+
+            updatePCount(t) { 
+                const id = t === 'audit' ? 'bulkIn' : 'batchIn'; 
+                const count = document.getElementById(id).value.split(/[, ]+/).filter(n => n.trim() !== "").length; 
+                document.getElementById(t === 'audit' ? 'pCountAudit' : 'pCountBatch' || 'pCountAudit').innerText = `Pasted: ${count}`; 
+            },
+
+            runAudit() { 
+                const val = document.getElementById('bulkIn').value; if(!val) return;
+                const raw = val.split(/[, ]+/).map(n => parseInt(n.trim())).filter(n => !isNaN(n));
+                const ghosts = raw.filter(n => !db.hymns.find(h => h.number === n));
+                const missing = raw.filter(n => !selectedNums.includes(n) && !ghosts.includes(n));
+                document.getElementById('auditRes').innerHTML = missing.length === 0 && ghosts.length === 0 ? "✅ All linked." : `<span style="color:var(--danger)">Missing: ${missing.join(', ')}</span>`;
+            },
+
+            runBatchAdd() { 
+                const val = document.getElementById('batchIn').value;
+                val.split(/[, ]+/).map(n => parseInt(n.trim())).forEach(n => { 
+                    if(db.hymns.find(h => h.number === n) && !selectedNums.includes(n)) selectedNums.push(n); 
+                });
+                this.renderSelected(); 
+                document.getElementById('batchIn').value = ""; 
+                this.updatePCount('batch');
+            },
+
+            save() {
+                const name = document.getElementById('tuneName').value.trim(); 
+                if(!name) return alert("Name required");
+                const data = { 
+                    id: editingId || 'ct_'+Date.now(), 
+                    name, 
+                    description: document.getElementById('tuneDesc').value.trim(), 
+                    hymnNumbers: [...selectedNums], 
+                    favorites: [...favoriteNums], 
+                    masterFavorite 
+                };
+                if(editingId) {
+                    const idx = db.common_tunes.findIndex(x => x.id === editingId);
+                    if(idx > -1) db.common_tunes[idx] = data;
+                } else db.common_tunes.push(data);
+                localStorage.setItem('hymns_pro_data', JSON.stringify(db));
+                this.updateStats(); 
+                this.renderTunes(); 
+                UI.switch('home');
+            },
+
+            showStats() { document.getElementById('stModal').style.display = 'flex'; },
+            openAssignModal(num) { 
+                const modal = document.getElementById('assignModal');
+                document.getElementById('assignTitle').innerText = `Assign Hymn #${num}`;
+                document.getElementById('tuneAssignList').innerHTML = db.common_tunes.map(t => `
+                    <div class="list-item" onclick="App.quickAssign(${num}, '${t.id}')" style="cursor:pointer">
+                        <span><b>${t.name}</b></span>
+                        <span style="font-size:10px; color:var(--text-muted)">${t.hymnNumbers.length} linked</span>
+                    </div>
+                `).join('') || '<div style="padding:20px; text-align:center">No tune sets available.</div>';
+                modal.style.display = 'flex';
+            },
+            quickAssign(num, tuneId) { 
+                const t = db.common_tunes.find(x => x.id === tuneId);
+                if(t && !t.hymnNumbers.includes(num)) {
+                    t.hymnNumbers.push(num);
+                    localStorage.setItem('hymns_pro_data', JSON.stringify(db));
+                    this.updateStats();
+                    this.renderTunes();
+                    this.renderOrphans();
+                    document.getElementById('assignModal').style.display = 'none';
+                }
+            },
+
+            // ===================== FILTER FUNCTIONS =====================
+            switchFilterTab(tab) {
+                currentFilterTab = tab;
+                document.getElementById('tab-single').classList.toggle('active', tab === 0);
+                document.getElementById('tab-multi').classList.toggle('active', tab === 1);
+                document.getElementById('filter-tab-0').style.display = tab === 0 ? 'block' : 'none';
+                document.getElementById('filter-tab-1').style.display = tab === 1 ? 'block' : 'none';
+            },
+
+            renderFilterTunes() {
+                this.switchFilterTab(0);
+                const container = document.getElementById('tuneFilterList');
+                container.innerHTML = db.common_tunes.map(t => `
+                    <div class="filter-tune-row" onclick="this.querySelector('input').click()">
+                        <input type="checkbox" ${selectedTuneIdsForFilter.includes(t.id) ? 'checked' : ''} 
+                               onchange="App.toggleFilterTune('${t.id}', this.checked)">
+                        <div style="flex:1">
+                            <b>${t.name}</b>
+                            <small style="color:var(--text-muted); display:block;">${t.hymnNumbers.length} hymns • ${t.description || ''}</small>
+                        </div>
+                    </div>
+                `).join('') || '<div style="padding:40px; text-align:center; color:var(--text-muted)">No tune sets created yet</div>';
+            },
+
+            toggleFilterTune(id, checked) {
+                if (checked) {
+                    if (!selectedTuneIdsForFilter.includes(id)) selectedTuneIdsForFilter.push(id);
+                } else {
+                    selectedTuneIdsForFilter = selectedTuneIdsForFilter.filter(x => x !== id);
+                }
+            },
+
+            searchSingleHymn() {
+                const q = document.getElementById('singleHymnSearch').value.trim().toLowerCase();
+                const container = document.getElementById('singleHymnResults');
+                if (!q) { container.innerHTML = ''; return; }
+
+                const results = db.hymns.filter(h => 
+                    h.number.toString().includes(q) ||
+                    (h.title || '').toLowerCase().includes(q) ||
+                    (h.stanzas && h.stanzas.some(s => (s || '').toLowerCase().includes(q)))
+                ).slice(0, 10);
+
+                if (results.length === 0) {
+                    container.innerHTML = `<div style="padding:15px; background:#fef2f2; border-radius:10px; color:var(--danger); text-align:center;">No matching hymn found</div>`;
+                    return;
+                }
+
+                let html = `<div style="font-size:13px; margin-bottom:8px; color:var(--text-muted)">Found ${results.length} hymn(s)</div>`;
+                html += results.map(h => {
+                    const attached = db.common_tunes.filter(t => t.hymnNumbers.includes(h.number)).map(t => t.name);
+                    return `
+                    <div class="tune-card">
+                        <div style="font-weight:800">#${h.number} ${h.title}</div>
+                        <div style="font-size:12px; color:var(--text-muted); margin-top:4px">
+                            ${attached.length ? 'Attached to: ' + attached.join(', ') : '<span style="color:var(--danger)">Not attached to any tune</span>'}
+                        </div>
+                    </div>`;
+                }).join('');
+                container.innerHTML = html;
+            },
+
+            applyFilter() {
+                if (selectedTuneIdsForFilter.length === 0) {
+                    alert("Please select at least one tune");
+                    return;
+                }
+
+                const selectedTunes = db.common_tunes.filter(t => selectedTuneIdsForFilter.includes(t.id));
+                let commonHymns = selectedTunes[0].hymnNumbers ? [...selectedTunes[0].hymnNumbers] : [];
+
+                for (let i = 1; i < selectedTunes.length; i++) {
+                    const tuneNums = selectedTunes[i].hymnNumbers || [];
+                    commonHymns = commonHymns.filter(n => tuneNums.includes(n));
+                }
+
+                const unionSet = new Set();
+                selectedTunes.forEach(t => (t.hymnNumbers || []).forEach(n => unionSet.add(n)));
+                const overlapPct = selectedTunes.length > 1 ? Math.round((commonHymns.length / unionSet.size) * 100) || 0 : 100;
+
+                window.currentFilterResults = {
+                    commonHymns,
+                    tuneCount: selectedTuneIdsForFilter.length,
+                    commonCount: commonHymns.length,
+                    unionCount: unionSet.size,
+                    overlapPct
+                };
+
+                UI.switch('filter-results');
+                this.renderFilterResults();
+            },
+
+            renderFilterResults() {
+                const r = window.currentFilterResults;
+                if (!r) return;
+
+                document.getElementById('filterTuneCount').innerText = `${r.tuneCount} tune${r.tuneCount > 1 ? 's' : ''}`;
+                document.getElementById('filterCommonCount').innerText = `${r.commonCount} common hymn${r.commonCount !== 1 ? 's' : ''}`;
+                document.getElementById('filterUnionCount').innerText = r.unionCount;
+                document.getElementById('filterOverlapPct').innerText = `${r.overlapPct}%`;
+
+                let html = r.commonHymns.length ? r.commonHymns.map(num => {
+                    const hymn = db.hymns.find(h => h.number === num);
+                    return hymn ? `<div class="tune-card"><div style="font-weight:800">#${hymn.number} ${hymn.title}</div></div>` : '';
+                }).join('') : `<div style="text-align:center; padding:60px 20px; color:var(--text-muted)">No common hymns found</div>`;
+
+                document.getElementById('filterResults').innerHTML = html;
+            }
+        };
+
+        window.onload = () => App.init();
+    </script>
+</body>
+</html>

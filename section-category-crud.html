@@ -2,205 +2,620 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Section Manager | Hymn Explorer Pro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Section Manager | Bilingual Categories | Hymn Explorer Pro</title>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         :root {
-            --primary: #2563eb; --bg: #f8fafc; --panel: #ffffff;
-            --text: #1e293b; --border: #e2e8f0; --accent: #eff6ff;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --accent: #eff6ff;
+            --success-light: #e0f2fe;
+            --danger-light: #fee2e2;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
         }
 
-        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
-        
-        .container { max-width: 800px; margin: 0 auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        
-        /* --- FORM PANEL --- */
-        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 30px; }
-        .grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
-        
-        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 5px; }
-        input, textarea { 
-            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; 
-            font-size: 14px; box-sizing: border-box; outline: none; transition: border 0.2s;
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.4;
         }
-        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent); }
 
-        .btn-group { display: flex; gap: 10px; justify-content: flex-end; }
-        button { padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-secondary { background: #f1f5f9; color: #475569; }
-        .btn-danger { background: #fee2e2; color: #dc2626; }
-
-        /* --- LIST VIEW --- */
-        .section-item { 
-            background: white; border: 1px solid var(--border); border-radius: 10px; 
-            padding: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px;
+        .container {
+            max-width: 880px;
+            margin: 0 auto;
         }
-        .range-badge { 
-            background: var(--accent); color: var(--primary); font-weight: 800; 
-            padding: 8px 12px; border-radius: 6px; min-width: 80px; text-align: center; font-size: 13px;
+
+        /* header area */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            gap: 12px;
         }
-        .info { flex: 1; }
-        .info h3 { margin: 0; font-size: 16px; text-transform: capitalize; }
-        .info p { margin: 3px 0 0; font-size: 13px; color: #64748b; }
+        .header-left {
+            flex: 1;
+        }
+        .header-left h1 {
+            margin: 8px 0 0;
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1e293b, #2d3a4b);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .back-link {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+        .back-link:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+        #countBadge {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            border: 1px solid rgba(37, 99, 235, 0.2);
+        }
 
-        .actions { display: flex; gap: 8px; }
-        .icon-btn { padding: 8px; background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 14px; }
-        .icon-btn:hover { background: #f8fafc; }
+        /* card style */
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 32px;
+            transition: box-shadow 0.2s;
+        }
 
-        .home-link { text-decoration: none; color: var(--primary); font-weight: 700; font-size: 14px; }
+        /* bilingual grid: two columns for titles (English + Local) */
+        .title-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .range-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .field-group label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+        .field-group label i {
+            font-weight: 400;
+            font-style: normal;
+            text-transform: none;
+            font-size: 11px;
+            background: #f1f5f9;
+            padding: 2px 6px;
+            border-radius: 20px;
+            margin-left: 6px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: white;
+            transition: all 0.2s ease;
+            outline: none;
+        }
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+        textarea {
+            resize: vertical;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        button {
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-secondary:hover {
+            background: #e6edf5;
+        }
+        .btn-danger {
+            background: var(--danger-light);
+            color: #b91c1c;
+        }
+        .btn-danger:hover {
+            background: #fecaca;
+        }
+
+        /* list items */
+        .section-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 18px;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 18px;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .section-item:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 6px 12px -6px rgba(0,0,0,0.08);
+        }
+        .range-badge {
+            background: var(--accent);
+            color: var(--primary);
+            font-weight: 800;
+            padding: 8px 14px;
+            border-radius: 40px;
+            min-width: 95px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-family: monospace;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+            align-self: center;
+        }
+        .info {
+            flex: 1;
+        }
+        .bilingual-titles {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .info h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .english-title {
+            font-size: 0.8rem;
+            font-weight: 500;
+            background: #f1f5f9;
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 30px;
+            color: #334155;
+            letter-spacing: -0.2px;
+        }
+        .english-title::before {
+            content: "EN: ";
+            font-weight: 600;
+            color: #475569;
+        }
+        .info p {
+            margin: 8px 0 0;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            align-items: center;
+        }
+        .icon-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 40px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .icon-btn:hover {
+            background: #f8fafc;
+            transform: scale(0.96);
+        }
+        .icon-btn.btn-danger {
+            border-color: #fecaca;
+            background: #fff5f5;
+        }
 
         .home-fab {
             position: fixed;
-            bottom: 110px; 
-            right: 20px;
-            width: 50px;
-            height: 50px;
+            bottom: 110px;
+            right: 24px;
+            width: 52px;
+            height: 52px;
             background: #1e293b;
             color: white;
-            border-radius: 50%;
+            border-radius: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
             font-size: 24px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background 0.2s;
             z-index: 9999;
+            font-weight: 500;
+        }
+        .home-fab:hover {
+            background: #0f172a;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 48px 20px;
+            background: #fefefe;
+            border-radius: 28px;
+            border: 1px dashed var(--border);
+            color: #94a3b8;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px; }
+            .title-grid, .range-grid { grid-template-columns: 1fr; gap: 14px; }
+            .section-item { flex-direction: column; align-items: stretch; }
+            .range-badge { align-self: flex-start; }
+            .actions { justify-content: flex-end; margin-top: 6px; }
+            .btn-group { flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="header">
-            <div>
-                <a href="hymns-app-screen.html" class="home-link">← Back to Editor</a>
-                <h1 style="margin: 5px 0 0;">Section Manager</h1>
-            </div>
-            <div id="countBadge" class="range-badge">0 Categories</div>
+<div class="container">
+    <div class="header">
+        <div class="header-left">
+            <a href="hymns-app-screen.html" class="back-link">← Back to Editor</a>
+            <h1>✏️ Section Manager</h1>
+            <p style="font-size: 0.8rem; margin: 6px 0 0; color: #475569;">Manage bilingual hymn categories (Local + English)</p>
         </div>
-
-        <div class="card">
-            <input type="hidden" id="editId">
-            <div class="grid">
-                <div>
-                    <label>Category Title (e.g. Orin Owuro)</label>
-                    <input type="text" id="title" placeholder="Enter title...">
-                </div>
-                <div>
-                    <label>Start (e.g. 1)</label>
-                    <input type="text" id="start" placeholder="Start">
-                </div>
-                <div>
-                    <label>End (e.g. 50)</label>
-                    <input type="text" id="end" placeholder="End">
-                </div>
-            </div>
-            <div style="margin-bottom: 15px;">
-                <label>Additional Information</label>
-                <textarea id="note" rows="2" placeholder="Describe this category..."></textarea>
-            </div>
-            <div class="btn-group">
-                <button class="btn-secondary" onclick="UI.clear()">Clear</button>
-                <button class="btn-primary" id="saveBtn" onclick="Manager.save()">Save Category</button>
-            </div>
-        </div>
-
-        <div id="listContainer"></div>
+        <div id="countBadge" class="range-badge">0 Categories</div>
     </div>
 
-     <a href="hymns-app-screen.html" class="home-fab">🏠</a>
+    <!-- FORM: bilingual fields -->
+    <div class="card">
+        <input type="hidden" id="editId">
+        
+        <!-- Two column for titles: local (primary) + english -->
+        <div class="title-grid">
+            <div class="field-group">
+                <label>📖 Category Title (Local / Yorùbá) <i>required</i></label>
+                <input type="text" id="titleLocal" placeholder="E.g. Orin Owuro, Orin Iyin" autocomplete="off">
+            </div>
+            <div class="field-group">
+                <label>🌍 English Title <i>optional but recommended</i></label>
+                <input type="text" id="titleEnglish" placeholder="E.g. Morning Songs, Praise Hymns" autocomplete="off">
+            </div>
+        </div>
 
-    <script>
-        let appData = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], sections: [] };
-        if (!appData.sections) appData.sections = [];
+        <!-- Range row: start & end -->
+        <div class="range-grid">
+            <div class="field-group">
+                <label>🔢 Start Hymn Number</label>
+                <input type="text" id="start" placeholder="e.g., 1" inputmode="numeric">
+            </div>
+            <div class="field-group">
+                <label>🔢 End Hymn Number</label>
+                <input type="text" id="end" placeholder="e.g., 50" inputmode="numeric">
+            </div>
+        </div>
 
-        const Manager = {
-            save() {
-                const title = document.getElementById('title').value.trim();
-                const start = document.getElementById('start').value.trim();
-                const end = document.getElementById('end').value.trim();
-                const note = document.getElementById('note').value.trim();
-                const editId = document.getElementById('editId').value;
+        <!-- Additional info (unchanged but fully compatible) -->
+        <div style="margin-bottom: 20px;">
+            <label>📝 Additional Information / Description</label>
+            <textarea id="note" rows="2" placeholder="Describe this category, liturgical use, or any notes..."></textarea>
+        </div>
 
-                if (!title || !start || !end) return alert("Please fill in title and range.");
+        <div class="btn-group">
+            <button class="btn-secondary" onclick="UI.clearForm()">Clear</button>
+            <button class="btn-primary" id="saveBtn" onclick="CategoryManager.save()">💾 Save Category</button>
+        </div>
+    </div>
 
-                const section = {
-                    id: editId || Date.now(),
-                    title,
-                    range: { start, end },
-                    note
-                };
+    <!-- Dynamic list of sections -->
+    <div id="listContainer"></div>
+</div>
 
-                if (editId) {
-                    const idx = appData.sections.findIndex(s => s.id == editId);
-                    appData.sections[idx] = section;
-                } else {
-                    appData.sections.push(section);
-                }
+<a href="hymns-app-screen.html" class="home-fab" aria-label="Home">🏠</a>
 
-                this.sync();
-            },
+<script>
+    // ---------- Data Layer ----------
+    // Load existing data; maintain backward compatibility with older 'sections' that may not have 'titleEnglish'
+    let appData = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], sections: [] };
+    if (!appData.sections) appData.sections = [];
+    
+    // Migration: ensure all section objects have englishTitle field (for older entries)
+    let needsSave = false;
+    appData.sections = appData.sections.map(section => {
+        if (section.titleEnglish === undefined) {
+            needsSave = true;
+            return { ...section, titleEnglish: '' };
+        }
+        return section;
+    });
+    if (needsSave) {
+        localStorage.setItem('hymns_pro_data', JSON.stringify(appData));
+    }
 
-            delete(id) {
-                if (!confirm("Delete this category?")) return;
-                appData.sections = appData.sections.filter(s => s.id != id);
-                this.sync();
-            },
+    // Helper to generate new ID (if needed)
+    function generateId() {
+        return Date.now();
+    }
 
-            sync() {
-                localStorage.setItem('hymns_pro_data', JSON.stringify(appData));
-                UI.render();
-                UI.clear();
+    const CategoryManager = {
+        save() {
+            // Get form values
+            const localTitle = document.getElementById('titleLocal').value.trim();
+            const englishTitle = document.getElementById('titleEnglish').value.trim();
+            const start = document.getElementById('start').value.trim();
+            const end = document.getElementById('end').value.trim();
+            const note = document.getElementById('note').value.trim();
+            const editId = document.getElementById('editId').value;
+
+            // Validation: local title + range required
+            if (!localTitle) {
+                alert("❌ Please enter the Local Category Title (e.g., Orin Owuro).");
+                document.getElementById('titleLocal').focus();
+                return;
             }
-        };
+            if (!start || !end) {
+                alert("❌ Please fill both Start and End hymn numbers.");
+                return;
+            }
+            // Basic numeric check (allow ranges like '1A'? but we keep as string but alert if not numbers)
+            if (isNaN(parseInt(start)) || isNaN(parseInt(end))) {
+                alert("⚠️ Start and End should be numeric values for proper sorting (e.g., 1, 25).");
+                // we still allow saving but show warning
+            }
 
-        const UI = {
-            render() {
-                const container = document.getElementById('listContainer');
-                document.getElementById('countBadge').innerText = `${appData.sections.length} Categories`;
+            // Build section object with enhanced bilingual structure
+            const newSection = {
+                id: editId ? parseInt(editId) : generateId(),
+                title: localTitle,          // main local title (backward compatibility)
+                titleEnglish: englishTitle,  // NEW english field
+                range: { start: start.toString(), end: end.toString() },
+                note: note || ""
+            };
+
+            if (editId) {
+                // update existing
+                const index = appData.sections.findIndex(s => s.id == editId);
+                if (index !== -1) {
+                    appData.sections[index] = newSection;
+                } else {
+                    console.warn("section not found, adding anyway");
+                    appData.sections.push(newSection);
+                }
+            } else {
+                // add new
+                appData.sections.push(newSection);
+            }
+
+            this.syncAndRender();
+        },
+
+        deleteCategory(id) {
+            if (!confirm("🗑️ Remove this category? Hymns inside will keep their category reference, but category will disappear.")) return;
+            appData.sections = appData.sections.filter(s => s.id != id);
+            this.syncAndRender();
+        },
+
+        syncAndRender() {
+            // store updated data
+            localStorage.setItem('hymns_pro_data', JSON.stringify(appData));
+            UI.renderList();
+            UI.clearForm();
+        }
+    };
+
+    // UI Rendering & Helpers
+    const UI = {
+        renderList() {
+            const container = document.getElementById('listContainer');
+            const countSpan = document.getElementById('countBadge');
+            const total = appData.sections.length;
+            countSpan.innerText = `${total} ${total === 1 ? 'Category' : 'Categories'}`;
+
+            if (total === 0) {
+                container.innerHTML = `<div class="empty-state">✨ No categories yet. Create your first bilingual section! ✨</div>`;
+                return;
+            }
+
+            // Sort by start value (numeric safe)
+            const sortedSections = [...appData.sections].sort((a, b) => {
+                let aStart = parseInt(a.range.start);
+                let bStart = parseInt(b.range.start);
+                if (isNaN(aStart)) aStart = 0;
+                if (isNaN(bStart)) bStart = 0;
+                return aStart - bStart;
+            });
+
+            container.innerHTML = sortedSections.map(section => {
+                const localTitle = section.title || "Untitled";
+                const englishTitle = section.titleEnglish || "";
+                const startVal = section.range.start;
+                const endVal = section.range.end;
+                const noteText = section.note || "No additional information.";
                 
-                // Sort by the 'start' value (simple check, works for basic numbers)
-                const sorted = [...appData.sections].sort((a,b) => parseInt(a.range.start) - parseInt(b.range.start));
-
-                container.innerHTML = sorted.map(s => `
-                    <div class="section-item">
-                        <div class="range-badge">${s.range.start} — ${s.range.end}</div>
+                // display english badge only if filled
+                const englishBadge = englishTitle ? `<span class="english-title">${escapeHtml(englishTitle)}</span>` : '';
+                
+                return `
+                    <div class="section-item" data-id="${section.id}">
+                        <div class="range-badge">${escapeHtml(startVal)} — ${escapeHtml(endVal)}</div>
                         <div class="info">
-                            <h3>${s.title}</h3>
-                            <p>${s.note || 'No additional info.'}</p>
+                            <div class="bilingual-titles">
+                                <h3>${escapeHtml(localTitle)}</h3>
+                                ${englishBadge}
+                            </div>
+                            <p>📌 ${escapeHtml(noteText)}</p>
                         </div>
                         <div class="actions">
-                            <button class="icon-btn" onclick="UI.edit(${s.id})">✏️</button>
-                            <button class="icon-btn btn-danger" onclick="Manager.delete(${s.id})">🗑️</button>
+                            <button class="icon-btn" onclick="UI.editCategory(${section.id})" title="Edit category">✏️ Edit</button>
+                            <button class="icon-btn btn-danger" onclick="CategoryManager.deleteCategory(${section.id})" title="Delete category">🗑️ Delete</button>
                         </div>
                     </div>
-                `).join('');
-            },
+                `;
+            }).join('');
+        },
 
-            edit(id) {
-                const s = appData.sections.find(x => x.id == id);
-                document.getElementById('editId').value = s.id;
-                document.getElementById('title').value = s.title;
-                document.getElementById('start').value = s.range.start;
-                document.getElementById('end').value = s.range.end;
-                document.getElementById('note').value = s.note;
-                document.getElementById('saveBtn').innerText = "Update Category";
-                window.scrollTo(0,0);
-            },
-
-            clear() {
-                document.getElementById('editId').value = "";
-                document.getElementById('title').value = "";
-                document.getElementById('start').value = "";
-                document.getElementById('end').value = "";
-                document.getElementById('note').value = "";
-                document.getElementById('saveBtn').innerText = "Save Category";
+        editCategory(id) {
+            const section = appData.sections.find(s => s.id == id);
+            if (!section) {
+                alert("Category not found");
+                return;
             }
-        };
+            // populate form with bilingual fields
+            document.getElementById('editId').value = section.id;
+            document.getElementById('titleLocal').value = section.title || "";
+            document.getElementById('titleEnglish').value = section.titleEnglish || "";
+            document.getElementById('start').value = section.range.start;
+            document.getElementById('end').value = section.range.end;
+            document.getElementById('note').value = section.note || "";
+            
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerText = "🔄 Update Category";
+            
+            // smooth scroll to top for better UX
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // highlight form border
+            const card = document.querySelector('.card');
+            card.style.transition = '0.2s';
+            card.style.boxShadow = '0 0 0 2px var(--primary)';
+            setTimeout(() => { card.style.boxShadow = ''; }, 800);
+        },
 
-        window.onload = () => UI.render();
-    </script>
+        clearForm() {
+            document.getElementById('editId').value = "";
+            document.getElementById('titleLocal').value = "";
+            document.getElementById('titleEnglish').value = "";
+            document.getElementById('start').value = "";
+            document.getElementById('end').value = "";
+            document.getElementById('note').value = "";
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.innerText = "💾 Save Category";
+            
+            // optional: reset focus to local title
+            document.getElementById('titleLocal').focus();
+        }
+    };
+
+    // simple XSS prevention helper
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // When page loads, render existing sections and also attach global references for inline buttons
+    window.onload = () => {
+        UI.renderList();
+        // attach any additional listeners if needed (clear button already has onclick inline)
+        // Also add a small validation tip on start/end
+        const startInput = document.getElementById('start');
+        const endInput = document.getElementById('end');
+        const hintDiv = document.createElement('div');
+        hintDiv.style.fontSize = '11px';
+        hintDiv.style.marginTop = '4px';
+        hintDiv.style.color = '#64748b';
+        hintDiv.innerText = 'Tip: numeric ranges help sorting (e.g., 1 to 50)';
+        startInput.parentNode.appendChild(hintDiv.cloneNode(true));
+        
+        // enable enter key shortcuts? optional but friendly
+        const formInputs = ['titleLocal', 'titleEnglish', 'start', 'end', 'note'];
+        formInputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter' && !e.shiftKey && id !== 'note') {
+                        e.preventDefault();
+                        CategoryManager.save();
+                    }
+                });
+            }
+        });
+    };
+
+    // Expose globally for inline onclick handlers
+    window.CategoryManager = CategoryManager;
+    window.UI = UI;
+</script>
 </body>
 </html>

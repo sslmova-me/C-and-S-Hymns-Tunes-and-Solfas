@@ -1,0 +1,183 @@
+Hymns List
+Hymns Headings
+Hymns Common Tunes
+Explore Hymn Tags
+Settings
+
+
+12:28 PM 4/8/2026
+Chatting with Deep Seek, the continuation is in the chat 'C&S Tunes and Solfa App - User chat 2 (1 continuation)'
+THIS IS A MAJOR MOVE/UPDATE 
+(because the code references changed, from 'hymns_pro_data' to 'hymns_preference_data')
+The adding of the tag management feature brought some important changes, it happens after the 
+'c-and-s-hymns-tunes-and-solfa-app-v7-3-features-hymns-headings-tunes.html' 
+c-and-s-hymns-tunes-and-solfa-app-v7-3-features-hymns-headings-tunes-before-localstorage-key-change.html
+file 
+We are now referencing two things
+
+New Strategy: Full Data Cloning with Sync Management
+Data Stores:
+ Keys	Purpose	Managed By
+'hymns_pro_data'	Original source data for Admin
+'hymns_preference_data'	 Fully user-managed (all CRUD operations in user app)
+
+
+12:45 PM 4/7/2026
+I'm thinking rearranging the tabs to have solfa first
+
+This is for the Common Tunes Section
+
+1.
+When the Hymn Common Tunes / Tunes icon in the bottom bar is clicked
+It opens the Common Tunes Screen with the list of current tunes. I like it the way the home screen is, the only correction is that, the count at the top right is not updating along with the filter chips, although it is working with the search input. I want it to be updated when the filter chips are applied..Do you understand?
+
+2. On the single screen of any common tune, we have the 
+back button, the title, and the tunes count and the highlight count at the right
+The tunes count at the top is not updating along with the search input and the filters
+It should be updated based on the filters
+
+Majorly, this section will involve some data updating (it will have some similar crud functionality - i.e the setting of master hymn and highlights for the hymns under this common tune). because from the list of the hymns, I want the user to be able to set the master hymn and the highlight.
+That means every hymn in the card should have a togglabe highlight icon, then another icon of fire (also togglable to set the master hymn). You know the master hymn is unique, so whenever its clicked for any hymn on the list its changed to the currently selected one, and then the Master one at the top is updated instantly. Also for the highlight selection, the highlight count at the top on the far right should update automatically as things are highlighted or deselected
+
+Lastly in the hymns list card under the common tune, remove the 'highlight' text for the hymns that are highlights, just leave only the star icon (toggleable)
+
+
+
+
+
+6:41 AM 4/7/2026
+TAGS MANAGEMENT (Its like a personal preference and for suggestions, like auto suggesting a hymn that will go with the current hymn)
+You know I was thinking...the Tag management will be CRUD by the end user
+So what I got as a plan was that, once the app is installed, 
+the user should have like a 'hymns_preference_data' key stored in their localStorage (we will create it, if it does not exist),
+So the system moves what is currently in the tags from the 'hymns_pro_data' key, and saves it inside the 'hymns_preference_data' for them, so for their tags management, that is where it will be referencing
+
+So when we click on the 'Explore Hymns Tags'
+It will be a CRUD environment
+
+
+First At the top, 
+we will have the title of the screen, the back button, 
+then on the far right on the same plane with the back button, we will have the count of the current tags, then a 'filter' that does an action, 'add new' button that opens up a modal for another action,
+then the next line
+we have the search input (working for yoruba and english) to search the current available tags, then under
+filters A-Z(alphabetical), # (counts the number of hymns under the tag), recent (recently added tag
+
+The list of tags cards under. Showing the Title, Phrase, count of hymns under it (e.g 4 hymns)
+
+So when the tags card is clicked, the screen that opens shows the list of hymns under that tag just like they are in the Major Hymns list Screen, but now this hymn item card will have a delete button beside them for us to be able to remove this hymn from this tag. it should show a modal to warn us about the delete action.
+
+Then on this single tag screen, 
+at top we should have a back button, the title of this current tag, then on the far right, we should have the count of hymns under this tag, then beside it we should have a 'add hymn' button that opens up a modal
+delete icon (with a confirmation modal to delete this particular tag), edit icon will make us edit the data of this current tag, the title, phrase, and hymn numbers
+
+
+on this single tag screen, the hymns should be also searchable and filterable: A-Z, # (Hymn Number arrangement)
+
+In the major 'Explore Hymns Tags' first screen, when the 'filter' button at the right is clicked,
+
+Instantly, all the tags listed under should have a checkbox at the right to check/uncheck them
+
+so for any tags checked, there should be a button that shows (floating under) let it have the text 'filter selected', when its clicked, it opens up a new screen to list all the hymns (combined) under the tags selected from the former screen
+
+The top of this screen should have a back button, the center should have the text 'TAGS FILTER RESULTS' then the count of results (e.g music icon 3 Hymns)
+Then we should also be able to see the chips of the current combined tags selection
+It should also have a searchable input, with some filters for the hymns listed A-Z, # (Hymn Number arrangement)
+
+
+Still on the major 'Explore Hymns Tags' screen, the 'add new' button opens up a modal to add a new tag
+
+It accepts the title,
+The phrase/keywords
+then hymn numbers (let the added items here look like chips).
+Then a save button
+
+When the hymn numbers input clicked, it opens up the list of all hymns in the data (searchable and filterable) and so the user can check to add hymns to this new tag. So whatever is selected in the modal is added as chips to the hymn numbers input
+
+
+Do you understand the plan so far?
+
+
+
+
+
+
+ 
+
+6:27 AM 4/7/2026
+There was one fix we had to update when we were adding the common_tunes feature to the SPA
+Before under the common_tunes, we had the Master Hymn and we had favorites
+
+So also in the general hymn list, a user can select an hymn as a favorite, 
+So the AI was a bit confused and so did not put things right. 
+So because I wanted to retain the internal favorites of the common_tunes section, we had to change the terms, (although the json data structure remained desame)
+
+So the favorites term was used for the user hymns list
+for the common_tunes internal, we had master hymn and highlights(previously favorites)
+
+
+
+
+
+11:28 AM 4/6/2026
+Retaining the yo|en toggles where they currently are (in the hymns list screen and the hymn preview screen) - we want to update its functionality and also take/add it under the settings feature on the home screen
+both in the hymns list and also in the hymn preview, 
+What we intend to do for this is that when the user switches from yoruba to english in the setting, it applies everywhere, both in the hymns list, the hymns preview section and all modals and screens that have english translations if they are already added, else, the yoruba text should be shown.
+1. it affects the hymn lists screen, it changes the texts from yoruba to english (only for those that already have their english pair ready)
+2. In the Single Hymn Screen, where we have the tabs
+  It affects the common tune tab (Whatever hymn is shown there, the title is updated, the lyrics is also updated, only for those that are already available, if the english pair is not available, retain the yoruba one if it is available)
+ Also for the solfa tab
+ Also for the info tab. 
+ In the info tab, the 'description' value updates, the 'section' value also updates to their  english counterparts (if available or retain the yoruba if not)
+ Under the similar tunes, whenever any hymn chip is clicked, in the modal shown reflects the current translation  applied either yoruba/english - if english is not available, yoruba should show, but if yoruba  too is not availble then nothing shows (or say add lyrics/text for hymn)
+Generally, this translation affects everything with provided translation (lyrics, sections etc) and wherever they are used/called throughout the app
+
+
+
+We are still going to retain the Hymn count indicator there
+
+Remove the meter filter and the filters buttons, then now have filters based on common_tunes, sections, the buttons should have the text 'Hymn Tunes', 'Hymn Headings' respectively
+
+when the 'Hymn Tunes' button is clicked, 
+It works with the common_tunes (CM, SM etc already in the data storage)
+it pops up a modal (searchable and filterable with count) where a user can select the common_tune they want, they can select single or multiple tunes at the same time, then this will filter the hymns list, then the hymns list is updated based on the common_tune selection/combination.
+
+Then we will have an indicator to help us know the current filters applied at the top of the hymns list for the common_tunes currently applied
+
+We are also going to have some thing similar for the sections
+
+Look at the json data I gave you for a better undersanding. when the 'Hymn Headings' button is clicked, it pops up a modal to display the current hymn sections available, so user (searchable and filterable, so a user can select one or multiple sections, and this affects the Hymns list), then we should have a something to notify us of the current applied section (Hymn Headings) filter
+
+
+Again, on every Hymn single screen where we have the tabs, lets have like a fab music icon,
+when this icon is clicked, it opens up a modal/screen - searchable, filter, with count indicators, which fetches all the current tags that the current hymn selected belongs to: they might be 0, 1 or more, so it searches and finds all tags where the current hymn is listed, then it combines all the hymns under all the fetched tags and populates them in the list (with no repitition). Then the user now has the ability to filter down the tags fetched, to narrow down the hymns list in the modal. The user can select one or more tags (intersection - it narrows down hymns found in all the selected tags) 
+
+Again, on the home screen change Hymns Pro to C & S Hymns (then directly under it, put TUNES & SOLFAS with using a small text with some letter spacing.). Also try using an icon on top of the title (I mean 'C & S Hymns')
+Change 'Sing & Explore' to Sing, Play & More...
+
+Finally all modals with lists should be generally searchable, filterable with indicators for count and stats (put this in mind throughout the chat/development)
+
+
+I will upload the current json data....Now Explain to me so I know we are on the same page
+
+
+
+
+
+Good job so far but I must point out these corrections.
+CORRECTIONS, We'll take them one after the other
+1.
+First for the common tunes functionality, whenever a hymn is clicked/opened, on the common tunes tab, the hymn to be displayed is the master hymn, if the master hymn is not set yet, then the system randomly picks one of the highlights(favorites) everytime, and if no highlights(favorites), it just picks randomly any of the hymns under the common_tune. that was how it was working before when I started. So now, that is how it should work, but still retain the functionality of the 'other hymns' at the top-right. The user can decide to pick another tune
+Also, in the modal that is shown when the user clicks on the 'other hymns' button, the hymns listed should have the fire and the star icons for us to identify which one are highlights and which one is the master. Then beside the count of the hymns, put the master hymn with the fire icon and the number of the master hymn beside, let they stay on the right
+
+
+
+Please remember, moving forward don't remove/ommit any code, just update where neccessary and add the additional functionality requested.
+
+
+
+
+
+
+
+

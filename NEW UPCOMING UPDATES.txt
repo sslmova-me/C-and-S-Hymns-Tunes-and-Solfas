@@ -1,0 +1,2 @@
+Adding Translations - English, French etc
+Users should be able to edit the solfas or have their own place to add solfas (because of different churches)

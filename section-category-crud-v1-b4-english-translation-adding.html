@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section Manager | Hymn Explorer Pro</title>
+    <style>
+        :root {
+            --primary: #2563eb; --bg: #f8fafc; --panel: #ffffff;
+            --text: #1e293b; --border: #e2e8f0; --accent: #eff6ff;
+        }
+
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+        
+        .container { max-width: 800px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        
+        /* --- FORM PANEL --- */
+        .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        
+        label { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #64748b; margin-bottom: 5px; }
+        input, textarea { 
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; 
+            font-size: 14px; box-sizing: border-box; outline: none; transition: border 0.2s;
+        }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--accent); }
+
+        .btn-group { display: flex; gap: 10px; justify-content: flex-end; }
+        button { padding: 12px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-secondary { background: #f1f5f9; color: #475569; }
+        .btn-danger { background: #fee2e2; color: #dc2626; }
+
+        /* --- LIST VIEW --- */
+        .section-item { 
+            background: white; border: 1px solid var(--border); border-radius: 10px; 
+            padding: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px;
+        }
+        .range-badge { 
+            background: var(--accent); color: var(--primary); font-weight: 800; 
+            padding: 8px 12px; border-radius: 6px; min-width: 80px; text-align: center; font-size: 13px;
+        }
+        .info { flex: 1; }
+        .info h3 { margin: 0; font-size: 16px; text-transform: capitalize; }
+        .info p { margin: 3px 0 0; font-size: 13px; color: #64748b; }
+
+        .actions { display: flex; gap: 8px; }
+        .icon-btn { padding: 8px; background: none; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font-size: 14px; }
+        .icon-btn:hover { background: #f8fafc; }
+
+        .home-link { text-decoration: none; color: var(--primary); font-weight: 700; font-size: 14px; }
+
+        .home-fab {
+            position: fixed;
+            bottom: 110px; 
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #1e293b;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div>
+                <a href="hymns-app-screen.html" class="home-link">← Back to Editor</a>
+                <h1 style="margin: 5px 0 0;">Section Manager</h1>
+            </div>
+            <div id="countBadge" class="range-badge">0 Categories</div>
+        </div>
+
+        <div class="card">
+            <input type="hidden" id="editId">
+            <div class="grid">
+                <div>
+                    <label>Category Title (e.g. Orin Owuro)</label>
+                    <input type="text" id="title" placeholder="Enter title...">
+                </div>
+                <div>
+                    <label>Start (e.g. 1)</label>
+                    <input type="text" id="start" placeholder="Start">
+                </div>
+                <div>
+                    <label>End (e.g. 50)</label>
+                    <input type="text" id="end" placeholder="End">
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Additional Information</label>
+                <textarea id="note" rows="2" placeholder="Describe this category..."></textarea>
+            </div>
+            <div class="btn-group">
+                <button class="btn-secondary" onclick="UI.clear()">Clear</button>
+                <button class="btn-primary" id="saveBtn" onclick="Manager.save()">Save Category</button>
+            </div>
+        </div>
+
+        <div id="listContainer"></div>
+    </div>
+
+     <a href="hymns-app-screen.html" class="home-fab">🏠</a>
+
+    <script>
+        let appData = JSON.parse(localStorage.getItem('hymns_pro_data')) || { hymns: [], sections: [] };
+        if (!appData.sections) appData.sections = [];
+
+        const Manager = {
+            save() {
+                const title = document.getElementById('title').value.trim();
+                const start = document.getElementById('start').value.trim();
+                const end = document.getElementById('end').value.trim();
+                const note = document.getElementById('note').value.trim();
+                const editId = document.getElementById('editId').value;
+
+                if (!title || !start || !end) return alert("Please fill in title and range.");
+
+                const section = {
+                    id: editId || Date.now(),
+                    title,
+                    range: { start, end },
+                    note
+                };
+
+                if (editId) {
+                    const idx = appData.sections.findIndex(s => s.id == editId);
+                    appData.sections[idx] = section;
+                } else {
+                    appData.sections.push(section);
+                }
+
+                this.sync();
+            },
+
+            delete(id) {
+                if (!confirm("Delete this category?")) return;
+                appData.sections = appData.sections.filter(s => s.id != id);
+                this.sync();
+            },
+
+            sync() {
+                localStorage.setItem('hymns_pro_data', JSON.stringify(appData));
+                UI.render();
+                UI.clear();
+            }
+        };
+
+        const UI = {
+            render() {
+                const container = document.getElementById('listContainer');
+                document.getElementById('countBadge').innerText = `${appData.sections.length} Categories`;
+                
+                // Sort by the 'start' value (simple check, works for basic numbers)
+                const sorted = [...appData.sections].sort((a,b) => parseInt(a.range.start) - parseInt(b.range.start));
+
+                container.innerHTML = sorted.map(s => `
+                    <div class="section-item">
+                        <div class="range-badge">${s.range.start} — ${s.range.end}</div>
+                        <div class="info">
+                            <h3>${s.title}</h3>
+                            <p>${s.note || 'No additional info.'}</p>
+                        </div>
+                        <div class="actions">
+                            <button class="icon-btn" onclick="UI.edit(${s.id})">✏️</button>
+                            <button class="icon-btn btn-danger" onclick="Manager.delete(${s.id})">🗑️</button>
+                        </div>
+                    </div>
+                `).join('');
+            },
+
+            edit(id) {
+                const s = appData.sections.find(x => x.id == id);
+                document.getElementById('editId').value = s.id;
+                document.getElementById('title').value = s.title;
+                document.getElementById('start').value = s.range.start;
+                document.getElementById('end').value = s.range.end;
+                document.getElementById('note').value = s.note;
+                document.getElementById('saveBtn').innerText = "Update Category";
+                window.scrollTo(0,0);
+            },
+
+            clear() {
+                document.getElementById('editId').value = "";
+                document.getElementById('title').value = "";
+                document.getElementById('start').value = "";
+                document.getElementById('end').value = "";
+                document.getElementById('note').value = "";
+                document.getElementById('saveBtn').innerText = "Save Category";
+            }
+        };
+
+        window.onload = () => UI.render();
+    </script>
+</body>
+</html>

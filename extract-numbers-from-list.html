@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Number Extractor</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    textarea { width: 100%; height: 200px; }
+    button { margin-top: 10px; padding: 10px; }
+    pre { background: #f4f4f4; padding: 15px; }
+  </style>
+</head>
+<body>
+
+<h2>Paste Your Text Below</h2>
+<textarea id="inputText"></textarea>
+<br>
+<button onclick="processText()">Extract Numbers</button>
+
+<h3>Result:</h3>
+<pre id="output"></pre>
+
+<script>
+function processText() {
+  const input = document.getElementById("inputText").value;
+
+  // Split into blocks using blank lines
+  const blocks = input.trim().split(/\n\s*\n/);
+  let result = "";
+
+  blocks.forEach(block => {
+    const lines = block.trim().split("\n");
+
+    if (lines.length === 0) return;
+
+    const header = lines[0].trim();
+    let numbers = [];
+
+    lines.slice(1).forEach(line => {
+      // Match number at end of line
+      const match = line.match(/(\d+)\s*$/);
+      if (match) {
+        numbers.push(match[1]);
+      }
+    });
+
+    if (numbers.length > 0) {
+      result += `${header} [${numbers.length} Items]\n`;
+      result += numbers.join(", ") + "\n\n";
+    }
+  });
+
+  document.getElementById("output").textContent = result;
+}
+</script>
+
+</body>
+
+
+<!-- 
+used it in this case - for the COMMON TUNES (OHUN-ORIN Page 6)
+
+I need an html script that picks out the numbers from a list and provides them separated with commas. E.g.
+
+For example:
+
+7s 6s (4 LINES) 
+Baba Olodumare ........................................................................... 655 
+Emi bukun ti a n sin ......................................................................... 384 
+Ire ta su ni Eden............................................................................. 657 
+Iwọ Isun Imọlẹ ................................................................................ 426 
+Wọ to mbẹbẹ f'ọta Re.................................................................... 307 
+
+The result will be :
+7s 6s (4 LINES) [5 Items]
+655, 384, 657, 426, 307
+
+For this example:
+D 7s 6s (12 LINES) 
+Gbogb' ogo iyin Ọla........................................................................ 287 
+Jesu Olugbala wa.......................................................................... 715 
+A roko A furugbin............................................................................. (t MHB) 
+Olugbala gbohun mi....................................................................... 49 
+Ọlọrun to fẹ Abraham..................................................................... 845 
+
+The result will be :
+D 7s 6s (12 LINES) [4 Items]
+287, 715, 49, 845
+..meaning it will skip whatsoever is not with a number
+
+Do you understand? 
+
+The way I want it to work, I could paste multiple things like:
+
+
+D 7s 6s (12 LINES) 
+Gbogb' ogo iyin Ọla........................................................................ 287 
+Jesu Olugbala wa.......................................................................... 715 
+A roko A furugbin............................................................................. (t MHB) 
+Olugbala gbohun mi....................................................................... 49 
+Ọlọrun to fẹ Abraham..................................................................... 845 
+ 
+7 7 7  (3 LINES) 
+Jesu lọjọ anu yi.............................................................................. 237 
+Ọjọ dajọ oun 'binu............................................................................ 183 
+Wa Parakliti mimọ.......................................................................... 76
+
+-->
+</html>

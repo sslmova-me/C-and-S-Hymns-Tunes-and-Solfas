@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro - Control Center</title>
+    <style>
+        :root {
+            --primary: #2563eb; --bg: #f8fafc; --card: #ffffff;
+            --text: #1e293b; --border: #e2e8f0;
+        }
+        body { 
+            font-family: 'Inter', system-ui, sans-serif; 
+            background: var(--bg); color: var(--text);
+            margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh;
+        }
+        .container { width: 90%; max-width: 400px; text-align: center; }
+        .logo { font-size: 32px; font-weight: 900; color: var(--primary); margin-bottom: 30px; }
+        
+        .menu-grid { display: grid; gap: 15px; margin-bottom: 40px; }
+        .menu-btn {
+            background: var(--card); border: 1px solid var(--border);
+            padding: 20px; border-radius: 16px; font-weight: 700;
+            text-decoration: none; color: var(--text); display: flex;
+            align-items: center; gap: 15px; transition: 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+        .menu-btn:active { transform: scale(0.98); background: #f1f5f9; }
+        .icon { font-size: 24px; }
+
+        .storage-box { 
+            background: #f1f5f9; padding: 20px; border-radius: 16px; 
+            border: 2px dashed #cbd5e1; 
+        }
+        .storage-title { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; margin-bottom: 15px; }
+        .action-row { display: flex; gap: 10px; }
+        .btn { 
+            flex: 1; padding: 12px; border: none; border-radius: 8px; 
+            font-weight: 700; cursor: pointer; font-size: 13px;
+        }
+        .btn-export { background: #334155; color: white; }
+        .btn-import { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="logo">Hymns Pro</div>
+
+    <div class="menu-grid">
+        <a href="hymns-explorer.html" class="menu-btn">
+            <span class="icon">📖</span> 
+            <div style="text-align: left;">
+                <div style="font-size: 16px;">Hymn Explorer</div>
+                <small style="color: #64748b; font-weight: 400;">Read and sing hymns</small>
+            </div>
+        </a>
+        
+        <a href="hymns-crud.html" class="menu-btn">
+            <span class="icon">✍️</span>
+            <div style="text-align: left;">
+                <div style="font-size: 16px;">Manage Hymns</div>
+                <small style="color: #64748b; font-weight: 400;">Add or edit hymn data</small>
+            </div>
+        </a>
+        <a href="tags-crud.html" class="menu-btn">
+            <span class="icon">🏷️</span>
+            <div style="text-align: left;">
+                <div style="font-size: 16px;">Manage Tags</div>
+                <small style="color: #64748b; font-weight: 400;">Organize by categories</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="storage-box">
+        <div class="storage-title">Data Management</div>
+        <div class="action-row">
+            <button class="btn btn-export" onclick="exportData()">Export JSON</button>
+            <button class="btn btn-import" onclick="document.getElementById('imp').click()">Import JSON</button>
+        </div>
+        <input type="file" id="imp" hidden accept=".json" onchange="importData(this)">
+    </div>
+</div>
+
+<script>
+    function exportData() {
+        const data = localStorage.getItem('hymns_pro_data');
+        if(!data) return alert("No data found to export!");
+        const blob = new Blob([data], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hymns_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+    }
+
+    function importData(input) {
+        const file = input.files[0];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const json = JSON.parse(e.target.result);
+                if(json.hymns) {
+                    localStorage.setItem('hymns_pro_data', e.target.result);
+                    alert("Import Successful!");
+                }
+            } catch(err) { alert("Invalid JSON file"); }
+        };
+        reader.readAsText(file);
+    }
+</script>
+
+</body>
+</html>

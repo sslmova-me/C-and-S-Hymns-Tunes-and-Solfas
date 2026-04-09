@@ -1,0 +1,32 @@
+app-data.json
+tags-crud.html
+hymns-exlorer.html
+hymns-crud.html
+
+We updated the solfa from an object to an array to accomodate that of the verse and the chorus
+
+A general screen (hymns-app-screen.html)
+
+The last working version is the separate files..these
+hymns-app-screen.html
+tags-crud.html
+hymns-exlorer.html
+hymns-crud.html
+
+
+the unified version (hymns-app-unified.html) is not working as expected
+
+The current issue is that, I exported from chrome, then I opened the app in firefox, I imported the json file
+but its not displaying the information 
+SO IT WORKED WELL WITH CHROME AND MICROSOFT EDGE (because they use the chromium engine - treat stuffs in the same folder as same source)
+FIREFOX does not - solution is to run the system in a local server environment or use the unified version
+
+
+Eventually, we were able to come up with a unified version (hymns-app-unified.html) - usable, but still not perfect,
+
+So now...I'm adding/updating the hymns and the appropraite solfas
+
+NEW update
+We added a new module/file to manage the sections/category/headings (like table of contents)
+section-category-crud.html
+sections-category-screen.html

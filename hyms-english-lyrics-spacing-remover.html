@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Perfect Cleaner</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  textarea { width: 100%; height: 200px; margin-bottom: 10px; }
+  button { padding: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h2>Exact Hymn Formatter</h2>
+
+<textarea id="inputText" placeholder="Paste your text here..."></textarea>
+
+<button onclick="cleanText()">Clean Text</button>
+
+<h3>Output:</h3>
+<textarea id="outputText" readonly></textarea>
+
+<script>
+function cleanText() {
+    let text = document.getElementById("inputText").value;
+
+    // Normalize ALL line breaks
+    text = text.replace(/\r\n|\r/g, "\n");
+
+    // Remove lines that are ONLY whitespace
+    let lines = text.split("\n").filter(line => line.trim() !== "");
+
+    let result = [];
+
+    lines.forEach((line, index) => {
+        let cleaned = line.trim().replace(/\s+/g, " ");
+
+        // If line starts with verse number and it's not the first line
+        if (/^\d+\./.test(cleaned) && index !== 0) {
+            result.push(""); // add ONE blank line before new verse
+        }
+
+        result.push(cleaned);
+    });
+
+    document.getElementById("outputText").value = result.join("\n");
+}
+</script>
+
+</body>
+</html>

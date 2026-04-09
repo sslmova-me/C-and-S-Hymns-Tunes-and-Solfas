@@ -1,0 +1,113 @@
+<!-- <!DOCTYPE html>
+<html>
+<head>
+	<title></title>
+</head>
+<body>
+	<script type="text/javascript">
+		function separateWithColonsSkippingSpaces(inputString) {
+		  let stringWithoutSpaces = inputString.replace(/\s/g, ''); // Remove spaces
+		  return stringWithoutSpaces.split('').join(':');
+		}
+
+		// Example usage:
+		let inputStr = "mfs lmfls, sdt, lsfmmfsl,tdtls,slms,ssl, ms,mfsl,tdtls,ddr, rd, t, d";
+		let result = separateWithColonsSkippingSpaces(inputStr);
+		console.log(result);
+
+
+
+	</script>
+
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Character Splitter</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    padding:40px;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+textarea{
+    width:100%;
+    height:150px;
+    padding:10px;
+    font-size:16px;
+    margin-bottom:15px;
+}
+
+button{
+    padding:10px 20px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+#output{
+    margin-top:20px;
+    white-space:pre-wrap;
+    background:#fff;
+    padding:15px;
+    border:1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Convert Letters to Colon Format</h2>
+
+<textarea id="input" placeholder="Paste your text here..."></textarea>
+
+<button onclick="convert()">Convert</button>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+function convert(){
+
+    const input = document.getElementById("input").value;
+
+    const lines = input.split("\n");
+
+    const result = lines.map(line => {
+
+        const parts = line.split(",");
+
+        return parts.map(part => {
+
+            const words = part.trim().split(/\s+/);
+
+            const converted = words.map(word => 
+                word.split("").join(":")
+            );
+
+            return converted.join(" ");
+
+        }).join(",");
+
+    }).join("\n");
+
+    document.getElementById("output").textContent = result;
+
+}
+</script>
+
+</body>
+</html>

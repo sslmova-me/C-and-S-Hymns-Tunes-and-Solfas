@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro CMS</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #059669;
+            --bg: #f8fafc;
+            --panel: #ffffff;
+            --border: #e2e8f0;
+            --text: #1e293b;
+        }
+
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { width: 320px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+        .search-box { padding: 15px; border-bottom: 1px solid var(--border); }
+        .search-box input { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; }
+        .hymn-list { flex: 1; overflow-y: auto; }
+        .hymn-item { padding: 12px 15px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 12px; transition: 0.2s; }
+        .hymn-item:hover { background: #f1f5f9; }
+        .hymn-item.active { background: #eff6ff; border-left: 4px solid var(--primary); }
+        .h-number { width: 35px; height: 35px; background: #f1f5f9; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; color: var(--primary); }
+        .h-details { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+        .h-title { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .h-chorus { font-size: 11px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+        /* EDITOR PANE */
+        .pane { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: white; }
+        .pane-header { padding: 15px 25px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .editor-content { flex: 1; overflow-y: auto; padding: 25px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        label { font-size: 12px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+        input, textarea, select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 14px; width: 100%; }
+        textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+        .pill-container { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: 8px; min-height: 45px; cursor: pointer; align-items: center; }
+        .pill { background: var(--primary); color: white; padding: 4px 10px; border-radius: 15px; font-size: 12px; display: flex; align-items: center; gap: 6px; font-weight: 600; }
+        .pill span { cursor: pointer; font-size: 14px; }
+
+        /* PHONE PREVIEW */
+        .preview-pane { background: #f1f5f9; display: flex; align-items: center; justify-content: center; padding: 20px; border-left: 1px solid var(--border); width: 420px; flex: none; }
+        .phone-mock { width: 340px; height: 680px; background: white; border-radius: 35px; border: 8px solid #1e293b; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        .p-header { padding: 40px 20px 15px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+        .p-tabs { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid #f1f5f9; background: #f8fafc; }
+        .p-tab-btn { padding: 12px 5px; border: none; background: none; font-size: 10px; font-weight: 800; color: #94a3b8; cursor: pointer; }
+        .p-tab-btn.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+        .p-viewport { flex: 1; overflow-x: auto; display: flex; scroll-snap-type: x mandatory; scroll-behavior: smooth; }
+        .p-viewport::-webkit-scrollbar { display: none; }
+        .p-content { min-width: 100%; height: 100%; padding: 20px; overflow-y: auto; scroll-snap-align: start; line-height: 1.6; font-size: 15px; }
+
+        /* BUTTONS */
+        .btn { padding: 8px 16px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .modal { background: white; width: 400px; border-radius: 15px; max-height: 80vh; display: flex; flex-direction: column; }
+        .modal-body { padding: 20px; overflow-y: auto; }
+        .tag-option { padding: 12px; border-bottom: 1px solid #f1f5f9; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .tag-option:hover { background: #f8fafc; }
+
+        /* CUSTOM ADDITIONS */
+        .tune-badge { font-size: 10px; padding: 2px 6px; border-radius: 4px; background: #f1f5f9; color: #64748b; font-weight: bold; }
+        .tune-badge.active-tune { background: #dcfce7; color: #15803d; }
+        .lang-toggle { display: flex; background: #f1f5f9; padding: 4px; border-radius: 8px; margin-bottom: 15px; }
+        .lang-btn { flex: 1; padding: 6px; border: none; background: none; font-size: 11px; font-weight: 700; cursor: pointer; border-radius: 6px; }
+        .lang-btn.active { background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.05); color: var(--primary); }
+        .sticky-chorus { background: #f8fafc; padding: 12px; border-radius: 10px; margin: 15px 0; border-left: 4px solid var(--primary); font-style: italic; }
+        .h-tune-info { margin-top: 4px; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar" id="pane-list">
+        <div class="search-box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                <h2 style="margin:0; font-size:18px;">Hymns Pro</h2>
+                <button class="btn btn-primary" onclick="CMS.createNew()" style="padding:5px 10px; font-size:12px;">+ New</button>
+            </div>
+            <input type="text" id="search" placeholder="Search number, title, lyrics..." oninput="CMS.renderList(this.value)">
+            <div style="display:flex; gap:5px; margin-top:10px;">
+                <button class="lang-btn active" id="listBtnYO" onclick="CMS.setListLang('YO')" style="font-size:10px">YORUBA</button>
+                <button class="lang-btn" id="listBtnEN" onclick="CMS.setListLang('EN')" style="font-size:10px">ENGLISH</button>
+            </div>
+            <div id="hCount" style="font-size:11px; color:#94a3b8; margin-top:8px; font-weight:700;">0 Hymns</div>
+        </div>
+        <div class="hymn-list" id="hymnList"></div>
+        <div style="padding:15px; border-top:1px solid var(--border); display:flex; gap:8px;">
+            <button class="btn" style="flex:1; font-size:12px; background:#f1f5f9;" onclick="document.getElementById('importFile').click()">Import</button>
+            <button class="btn" style="flex:1; font-size:12px; background:#f1f5f9;" onclick="CMS.copyJSON()">Copy JSON</button>
+            <input type="file" id="importFile" hidden onchange="CMS.importJSON(this)">
+        </div>
+    </div>
+
+    <div class="pane" id="pane-edit">
+        <div class="pane-header">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <input type="number" id="hNum" placeholder="00" style="width:70px; font-weight:800; font-size:18px; color:var(--primary); text-align:center;">
+                <input type="text" id="hTitle" placeholder="HYMN TITLE" style="font-weight:700; text-transform:uppercase;">
+            </div>
+            <div style="display:flex; gap:10px;">
+                <button class="btn btn-danger" onclick="CMS.delete()">Delete</button>
+                <button class="btn btn-success" onclick="CMS.save()">Save Hymn</button>
+            </div>
+        </div>
+        <div class="editor-content">
+            <div class="grid">
+                <div class="field-group">
+                    <label>Description / Metadata</label>
+                    <textarea id="hDesc" placeholder="e.g. Composed by..., Reference verse..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label>Tags</label>
+                    <div class="pill-container" id="tagPillsContainer" onclick="Tags.openModal()">
+                        <span style="color:#94a3b8; font-size: 14px;">Select tags...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="field-group">
+                    <label>Stanzas (Standard Yoruba)</label>
+                    <textarea id="hStanzas" style="height:250px;" placeholder="1. Verse one line&#10;Line two&#10;&#10;2. Verse two..." oninput="CMS.update()"></textarea>
+                </div>
+                <div class="field-group">
+                    <label>Chorus (Yoruba)</label>
+                    <textarea id="hChorus" style="height:250px;" placeholder="Chorus lines..." oninput="CMS.update()"></textarea>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; padding:20px; border-radius:12px; margin-bottom:20px; border:1px solid var(--border);">
+                <label style="margin-bottom:15px; display:block; color:var(--primary)">Solfa Notation & Syllables</label>
+                <div class="grid">
+                    <div class="field-group">
+                        <label>Verse Syllables</label>
+                        <textarea id="sylV" placeholder="One word/segment per line" oninput="CMS.update()"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Verse Notes</label>
+                        <textarea id="notV" placeholder="d:r:m per line" oninput="CMS.update()"></textarea>
+                    </div>
+                </div>
+                <div class="grid">
+                    <div class="field-group">
+                        <label>Chorus Syllables</label>
+                        <textarea id="sylC" oninput="CMS.update()"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label>Chorus Notes</label>
+                        <textarea id="notC" oninput="CMS.update()"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="field-group">
+                    <label>Common Tune (Meter)</label>
+                    <div class="pill-container" id="tunePillsContainer" onclick="Tunes.openModal()" style="border-color:var(--success)">
+                        <span style="color:#94a3b8; font-size: 14px;">Select meter...</span>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>Similar Tunes (Hymn Numbers)</label>
+                    <div class="pill-container" id="simPillsContainer" onclick="SimilarTunes.openModal()" style="border-color:#64748b">
+                        <span style="color:#94a3b8; font-size: 14px;">Link hymns...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section id="pane-prev" class="pane preview-pane">
+        <div class="phone-mock">
+          <div class="p-header">
+            <div class="preview-toggle-container">
+              <div class="lang-toggle">
+                  <button class="lang-btn active" id="btnYO" onclick="CMS.setLang('YO')">YO</button>
+                  <button class="lang-btn" id="btnEN" onclick="CMS.setLang('EN')">EN</button>
+              </div>
+            </div>
+            <h3 id="pNum" style="margin: 0; color: var(--primary); font-size: 20px">Hymn 00</h3>
+            <div id="pTitle" style="font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase;">TITLE</div>
+          </div>
+          <div class="p-tabs">
+            <button class="p-tab-btn active" id="pTabL" onclick="CMS.scrollToTab(0)">LYRICS</button>
+            <button class="p-tab-btn" id="pTabS" onclick="CMS.scrollToTab(1)">SOLFAS</button>
+            <button class="p-tab-btn" id="pTabI" onclick="CMS.scrollToTab(2)">INFO</button>
+            <button class="p-tab-btn" id="pTabC" onclick="CMS.scrollToTab(3)">COMMON TUNE</button>
+          </div>
+          <div class="p-viewport" id="pViewport">
+            <div class="p-content" id="pLyrics"></div>
+            <div class="p-content" id="pSolfas"></div>
+            <div class="p-content" id="pInfo"></div>
+            <div class="p-content" id="pCommonTune"></div>
+          </div>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="tagModal">
+        <div class="modal">
+            <div style="padding:15px; border-bottom:1px solid #eee; display:flex; gap:10px;">
+                <input type="text" id="tagSearchInput" placeholder="Search or create tag..." oninput="Tags.renderModalList()">
+                <button class="btn" onclick="Tags.closeModal()">Done</button>
+            </div>
+            <div class="modal-body" id="modalTagList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="tuneModal">
+        <div class="modal">
+            <div style="padding:15px; border-bottom:1px solid #eee; display:flex; gap:10px;">
+                <input type="text" id="tuneSearchInput" placeholder="Search or create meter..." oninput="Tunes.renderModalList()">
+                <button class="btn" onclick="Tunes.closeModal()">Done</button>
+            </div>
+            <div class="modal-body" id="modalTuneList"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="simModal">
+        <div class="modal">
+            <div style="padding:15px; border-bottom:1px solid #eee; display:flex; gap:10px;">
+                <input type="text" id="simSearchInput" placeholder="Search hymn # or title..." oninput="SimilarTunes.renderModalList()">
+                <button class="btn" onclick="SimilarTunes.closeModal()">Done</button>
+            </div>
+            <div class="modal-body" id="modalSimList"></div>
+        </div>
+    </div>
+
+    <script>
+      let hymnsData = { hymns: [], tags: [], common_tunes: [] };
+      let currentId = null;
+      let activeTags = [];
+      let activeCommonTuneTitles = [];
+      let activeSimilarHymnNums = [];
+      let previewLang = 'YO';
+      let listLang = 'YO';
+      let currentEnglishData = {};
+
+      const yorubaLettersAll = ["ṣ", "ẹ", "ọ", "Ṣ", "Ẹ", "Ọ", "á", "é", "í", "ó", "ú", "à", "è", "ì", "ò", "ù"];
+      const latinCounterparts = ["s", "e", "o", "S", "E", "O", "a", "e", "i", "o", "u", "a", "e", "i", "o", "u"];
+
+      const Tags = {
+          openModal() {
+              document.getElementById('tagModal').style.display = 'flex';
+              document.getElementById('tagSearchInput').value = '';
+              this.renderModalList();
+          },
+          closeModal() { document.getElementById('tagModal').style.display = 'none'; },
+          renderModalList() {
+              const q = document.getElementById('tagSearchInput').value.toLowerCase().trim();
+              const container = document.getElementById('modalTagList');
+              const masterTags = hymnsData.tags || [];
+              let html = '';
+              const existingTagNames = masterTags.map(t => t.title.toLowerCase());
+              if (q && !existingTagNames.includes(q)) html += `<div class="tag-option" onclick="Tags.addNewTag('${q}')" style="color:var(--primary); font-weight:bold;">+ Create "${q}"</div>`;
+              masterTags.filter(t => t.title.toLowerCase().includes(q)).forEach(tag => {
+                  const isChecked = activeTags.includes(tag.title) ? 'checked' : '';
+                  html += `<div class="tag-option" onclick="Tags.toggleTag('${tag.title}')"><input type="checkbox" ${isChecked} onclick="event.stopPropagation(); Tags.toggleTag('${tag.title}')"><div style="display:flex; flex-direction:column;"><span style="font-weight:700;">${tag.title}</span><span style="font-size:11px; color:#94a3b8;">${tag.phrase || ''}</span></div></div>`;
+              });
+              container.innerHTML = html || '<div style="padding:20px; color:#94a3b8; text-align:center;">No tags found</div>';
+          },
+          addNewTag(tagTitle) {
+              if(!hymnsData.tags) hymnsData.tags = [];
+              hymnsData.tags.push({ id: "tag-" + Date.now(), title: tagTitle, phrase: "", items: [] });
+              this.toggleTag(tagTitle);
+              document.getElementById('tagSearchInput').value = '';
+              this.renderModalList();
+          },
+          toggleTag(tagTitle) {
+              const idx = activeTags.indexOf(tagTitle);
+              if (idx > -1) activeTags.splice(idx, 1); else activeTags.push(tagTitle);
+              this.renderPills(); CMS.update();
+          },
+          renderPills() {
+              const container = document.getElementById('tagPillsContainer');
+              if (activeTags.length === 0) { container.innerHTML = '<span style="color:#94a3b8; font-size: 14px;">Select tags...</span>'; return; }
+              container.innerHTML = activeTags.map(t => `<div class="pill">${t}<span onclick="event.stopPropagation(); Tags.toggleTag('${t}')">×</span></div>`).join('');
+          }
+      };
+
+      const Tunes = {
+          openModal() {
+              document.getElementById('tuneModal').style.display = 'flex';
+              document.getElementById('tuneSearchInput').value = '';
+              this.renderModalList();
+          },
+          closeModal() { document.getElementById('tuneModal').style.display = 'none'; },
+          renderModalList() {
+              const q = document.getElementById('tuneSearchInput').value.toLowerCase().trim();
+              const container = document.getElementById('modalTuneList');
+              const masterTunes = hymnsData.common_tunes || [];
+              let html = '';
+              const existingNames = masterTunes.map(t => t.name.toLowerCase());
+              if (q && !existingNames.includes(q)) html += `<div class="tag-option" onclick="Tunes.addNewTune('${q}')" style="color:var(--primary); font-weight:bold;">+ Create Tune "${q}"</div>`;
+              masterTunes.filter(t => t.name.toLowerCase().includes(q)).forEach(tune => {
+                  const isChecked = activeCommonTuneTitles.includes(tune.name) ? 'checked' : '';
+                  html += `<div class="tag-option" onclick="Tunes.toggleTune('${tune.name}')"><input type="checkbox" ${isChecked} onclick="event.stopPropagation(); Tunes.toggleTune('${tune.name}')"><div style="display:flex; flex-direction:column;"><span style="font-weight:700;">${tune.name}</span><span style="font-size:11px; color:#94a3b8;">${tune.description || ''}</span></div></div>`;
+              });
+              container.innerHTML = html || '<div style="padding:20px; color:#94a3b8; text-align:center;">No tunes found</div>';
+          },
+          addNewTune(name) {
+              if(!hymnsData.common_tunes) hymnsData.common_tunes = [];
+              hymnsData.common_tunes.push({ id: "tune-" + Date.now(), name: name, description: "", hymnNumbers: [] });
+              this.toggleTune(name);
+              document.getElementById('tuneSearchInput').value = '';
+              this.renderModalList();
+          },
+          toggleTune(name) {
+              const idx = activeCommonTuneTitles.indexOf(name);
+              if (idx > -1) activeCommonTuneTitles.splice(idx, 1); else activeCommonTuneTitles.push(name);
+              this.renderPills(); CMS.update();
+          },
+          renderPills() {
+              const container = document.getElementById('tunePillsContainer');
+              if (activeCommonTuneTitles.length === 0) { container.innerHTML = '<span style="color:#94a3b8; font-size: 14px;">Select meter...</span>'; return; }
+              container.innerHTML = activeCommonTuneTitles.map(t => `<div class="pill" style="background:var(--success)">${t}<span onclick="event.stopPropagation(); Tunes.toggleTune('${t}')">×</span></div>`).join('');
+          }
+      };
+
+      const SimilarTunes = {
+          openModal() {
+              document.getElementById('simModal').style.display = 'flex';
+              document.getElementById('simSearchInput').value = '';
+              this.renderModalList();
+          },
+          closeModal() { document.getElementById('simModal').style.display = 'none'; },
+          renderModalList() {
+              const q = CMS.normalizeYoruba(document.getElementById('simSearchInput').value.trim());
+              const container = document.getElementById('modalSimList');
+              let html = '';
+              hymnsData.hymns.filter(h => {
+                  if(h.number === currentId) return false;
+                  return h.number.toString().includes(q) || CMS.normalizeYoruba(h.title).includes(q);
+              }).slice(0, 50).forEach(h => {
+                  const isChecked = activeSimilarHymnNums.includes(h.number) ? 'checked' : '';
+                  html += `<div class="tag-option" onclick="SimilarTunes.toggleHymn(${h.number})"><input type="checkbox" ${isChecked} onclick="event.stopPropagation(); SimilarTunes.toggleHymn(${h.number})"><div style="display:flex; flex-direction:column;"><span style="font-weight:700;">Hymn ${h.number}</span><span style="font-size:11px; color:#94a3b8;">${h.title}</span></div></div>`;
+              });
+              container.innerHTML = html || '<div style="padding:20px; color:#94a3b8; text-align:center;">No hymns found</div>';
+          },
+          toggleHymn(num) {
+              const idx = activeSimilarHymnNums.indexOf(num);
+              if (idx > -1) activeSimilarHymnNums.splice(idx, 1); else activeSimilarHymnNums.push(num);
+              activeSimilarHymnNums.sort((a,b) => a-b);
+              this.renderPills(); CMS.update();
+          },
+          renderPills() {
+              const container = document.getElementById('simPillsContainer');
+              if (activeSimilarHymnNums.length === 0) { container.innerHTML = '<span style="color:#94a3b8; font-size: 14px;">Select similar hymns...</span>'; return; }
+              container.innerHTML = activeSimilarHymnNums.map(n => `<div class="pill" style="background:#64748b">Hymn ${n}<span onclick="event.stopPropagation(); SimilarTunes.toggleHymn(${n})">×</span></div>`).join('');
+          }
+      };
+
+      const CMS = {
+        init() {
+          const saved = localStorage.getItem("hymns_pro_data");
+          if (saved) {
+            hymnsData = JSON.parse(saved);
+            if(!hymnsData.tags) hymnsData.tags = [];
+            if(!hymnsData.common_tunes) hymnsData.common_tunes = [];
+            this.renderList();
+          }
+          const viewport = document.getElementById('pViewport');
+          viewport.addEventListener('scroll', () => {
+            const index = Math.round(viewport.scrollLeft / viewport.offsetWidth);
+            this.updateTabUI(index);
+          });
+        },
+
+        normalizeYoruba(text) {
+          if (!text) return "";
+          let result = text.toString();
+          for (let i = 0; i < yorubaLettersAll.length; i++) {
+            const regex = new RegExp(yorubaLettersAll[i], 'g');
+            result = result.replace(regex, latinCounterparts[i]);
+          }
+          return result.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        },
+
+        toPipes(str) {
+          if (!str.trim()) return [];
+          return str.split(/\n\s*\n/).map((block) =>
+            block.replace(/^\d+\.\s*/, "").split("\n").map((l) => l.trim()).filter((l) => l).join("|")
+          );
+        },
+
+        setLang(l) {
+            previewLang = l;
+            document.getElementById('btnYO').classList.toggle('active', l==='YO');
+            document.getElementById('btnEN').classList.toggle('active', l==='EN');
+            this.update();
+        },
+
+        setListLang(l) {
+            listLang = l;
+            document.getElementById('listBtnYO').classList.toggle('active', l==='YO');
+            document.getElementById('listBtnEN').classList.toggle('active', l==='EN');
+            this.renderList(document.getElementById("search").value);
+        },
+
+        scrollToTab(index) {
+          const viewport = document.getElementById('pViewport');
+          viewport.scrollTo({ left: viewport.offsetWidth * index, behavior: 'smooth' });
+        },
+
+        updateTabUI(index) {
+          const tabs = ["pTabL", "pTabS", "pTabI", "pTabC"];
+          document.querySelectorAll(".p-tab-btn").forEach((b) => b.classList.toggle("active", b.id === tabs[index]));
+        },
+
+        update() {
+          const hNum = document.getElementById("hNum").value || "00";
+          const isEn = previewLang === 'EN';
+          const title = isEn ? (currentEnglishData.title || "NO ENGLISH TITLE") : (document.getElementById("hTitle").value || "TITLE");
+          const stanzas = isEn ? (currentEnglishData.stanzas || []) : this.toPipes(document.getElementById("hStanzas").value);
+          const chorus = isEn ? (currentEnglishData.chorus || []) : this.toPipes(document.getElementById("hChorus").value);
+
+          document.getElementById("pNum").innerText = "Hymn " + hNum;
+          document.getElementById("pTitle").innerText = title;
+
+          let lyricsHtml = "";
+          stanzas.forEach((s, i) => {
+            lyricsHtml += `<div style="margin-bottom:15px; padding-left:20px; position:relative;"><b style="position:absolute; left:0; color:var(--primary)">${i + 1}</b>${s.split("|").join("<br>")}</div>`;
+            if (i === 0 && chorus.length > 0) lyricsHtml += `<div class="sticky-chorus">${chorus.join("<br>").split("|").join("<br>")}</div>`;
+          });
+          if (stanzas.length > 0) lyricsHtml += `<div style="text-align:center; padding:15px; color:#cbd5e1; font-weight:900; letter-spacing:4px;">AMIN</div>`;
+          document.getElementById("pLyrics").innerHTML = lyricsHtml;
+
+          const nV = document.getElementById("notV").value.split("\n").filter(l => l);
+          const nC = document.getElementById("notC").value.split("\n").filter(l => l);
+          const sylV = isEn ? (currentEnglishData.syllables?.verse || []) : document.getElementById("sylV").value.split("\n").filter(l => l);
+          const sylC = isEn ? (currentEnglishData.syllables?.chorus || []) : document.getElementById("sylC").value.split("\n").filter(l => l);
+
+          let solfaHtml = `<small style="color:var(--primary); font-weight:800;">VERSE SOLFA (${previewLang})</small><br><br>`;
+          sylV.forEach((s, i) => solfaHtml += `<div style="margin-bottom:8px; border-bottom: 1px dashed #eee; padding-bottom:4px;"><span style="display:block; font-size:13px;">${s}</span><span style="font-family:monospace; color:var(--primary); font-weight:800;">${nV[i] || "--"}</span></div>`);
+          if (sylC.length > 0) {
+            solfaHtml += `<br><small style="color:var(--success); font-weight:800;">CHORUS SOLFA</small><br><br>`;
+            sylC.forEach((s, i) => solfaHtml += `<div style="margin-bottom:8px; border-bottom: 1px dashed #eee; padding-bottom:4px; font-style:italic;"><span style="display:block; font-size:13px;">${s}</span><span style="font-family:monospace; color:var(--success); font-weight:800;">${nC[i] || "--"}</span></div>`);
+          }
+          document.getElementById("pSolfas").innerHTML = solfaHtml;
+
+          const desc = isEn ? currentEnglishData.description : document.getElementById("hDesc").value;
+          const activeTuneObjs = (hymnsData.common_tunes || []).filter(ct => activeCommonTuneTitles.includes(ct.name));
+          document.getElementById("pInfo").innerHTML = `<div style="font-size:14px; margin-bottom: 20px;"><b style="color:var(--primary); text-transform:uppercase; font-size:10px;">Tags</b><br><div style="margin-top:5px;">${activeTags.map(t => `<span style="background:#f1f5f9; padding:2px 8px; border-radius:10px; font-size:11px; margin-right:5px;">${t}</span>`).join('') || "None"}</div></div>${activeTuneObjs.length > 0 ? `<div style="font-size:14px; margin-bottom: 20px; background:#f0f9ff; padding:10px; border-radius:8px; border-left:3px solid var(--success);"><b style="color:var(--success); text-transform:uppercase; font-size:10px;">Meter</b><br>${activeTuneObjs.map(ct => `<div style="margin-top:4px;"><b>${ct.name}</b>: <span style="font-size:12px;">${ct.description || ''}</span></div>`).join('')}</div>` : ''}<div style="font-size:14px; margin-bottom: 20px;"><b style="color:var(--primary); text-transform:uppercase; font-size:10px;">Description (${previewLang})</b><br><div style="color:#475569; margin-top:5px; line-height:1.4;">${desc || "No description."}</div></div><hr style="border:0; border-top:1px solid #eee; margin:15px 0;"><div style="font-size:14px;"><b style="color:var(--primary); text-transform:uppercase; font-size:10px;">Similar Tunes</b><br>${activeSimilarHymnNums.length > 0 ? activeSimilarHymnNums.join(", ") : "None"}</div>`;
+
+          // --- UPDATED COMMON TUNE (TAB 4) LOGIC ---
+          let commonTuneHtml = `<div style="text-align:center; padding:20px; color:#94a3b8;">No Common Tune linked.</div>`;
+          if (activeTuneObjs.length > 0) {
+            const firstTune = activeTuneObjs[0];
+            const masterNum = firstTune.hymnNumbers ? firstTune.hymnNumbers[0] : null;
+            const masterHymn = masterNum ? hymnsData.hymns.find(hx => hx.number === masterNum) : null;
+
+            if (masterHymn) {
+                const mV = masterHymn.solfas?.find(s => s.type === "verse") || { syllable: [], notes: [] };
+                const mC = masterHymn.solfas?.find(s => s.type === "chorus") || { syllable: [], notes: [] };
+
+                let masterSolfaHtml = `<small style="color:var(--primary); font-weight:800; text-transform:uppercase;">Verse Solfa Mapping</small><br><br>`;
+                mV.syllable.forEach((s, i) => {
+                    // TEXT ON TOP, SOLFA UNDER
+                    masterSolfaHtml += `<div style="margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:5px;"><div style="font-size:13px; color:#64748b; line-height:1.2;">${s}</div><div style="font-weight:800; color:var(--primary); font-family:monospace; font-size:14px; margin-top:2px;">${mV.notes[i] || "--"}</div></div>`;
+                });
+
+                if (mC.syllable.length > 0) {
+                    masterSolfaHtml += `<br><small style="color:var(--success); font-weight:800; text-transform:uppercase;">Chorus Solfa Mapping</small><br><br>`;
+                    mC.syllable.forEach((s, i) => {
+                        // TEXT ON TOP, SOLFA UNDER
+                        masterSolfaHtml += `<div style="margin-bottom:10px; border-bottom:1px solid #f1f5f9; padding-bottom:5px;"><div style="font-size:13px; color:#64748b; line-height:1.2;">${s}</div><div style="font-weight:800; color:var(--success); font-family:monospace; font-size:14px; margin-top:2px;">${mC.notes[i] || "--"}</div></div>`;
+                    });
+                }
+
+                commonTuneHtml = `
+                    <div style="background:var(--primary); color:white; padding:15px; border-radius:12px; margin-bottom:20px;">
+                        <small style="opacity:0.8; font-size:10px; font-weight:800; text-transform:uppercase;">Master Tune: ${firstTune.name}</small>
+                        <h4 style="margin:5px 0 0 0;">#${masterHymn.number} - ${masterHymn.title}</h4>
+                    </div>
+                    ${masterSolfaHtml}
+                `;
+            }
+          }
+          document.getElementById("pCommonTune").innerHTML = commonTuneHtml;
+        },
+
+        save() {
+          const num = parseInt(document.getElementById("hNum").value);
+          if (!num) return alert("Number required");
+          
+          const hymn = {
+            number: num,
+            title: document.getElementById("hTitle").value.trim().toUpperCase(),
+            description: document.getElementById("hDesc").value.trim(),
+            tags: [...activeTags], 
+            stanzas: this.toPipes(document.getElementById("hStanzas").value),
+            chorus: this.toPipes(document.getElementById("hChorus").value),
+            english: currentEnglishData,
+            solfas: [
+              { type: "verse", syllable: document.getElementById("sylV").value.split("\n").filter(l => l.trim()), notes: document.getElementById("notV").value.split("\n").filter(l => l.trim()) },
+              { type: "chorus", syllable: document.getElementById("sylC").value.split("\n").filter(l => l.trim()), notes: document.getElementById("notC").value.split("\n").filter(l => l.trim()) }
+            ],
+            tune: { numbers: [...activeSimilarHymnNums] },
+          };
+
+          (hymnsData.tags || []).forEach(t => {
+             if(!t.items) t.items = [];
+             t.items = t.items.filter(id => id !== num);
+             if(activeTags.includes(t.title)) t.items.push(num);
+          });
+
+          (hymnsData.common_tunes || []).forEach(ct => {
+             if(!ct.hymnNumbers) ct.hymnNumbers = [];
+             ct.hymnNumbers = ct.hymnNumbers.filter(id => id !== num);
+             if(activeCommonTuneTitles.includes(ct.name)) ct.hymnNumbers.push(num);
+          });
+
+          const idx = hymnsData.hymns.findIndex((x) => x.number === num);
+          if (idx > -1) hymnsData.hymns[idx] = hymn; else hymnsData.hymns.push(hymn);
+          
+          hymnsData.hymns.sort((a, b) => a.number - b.number);
+          localStorage.setItem("hymns_pro_data", JSON.stringify(hymnsData));
+          this.renderList(); this.update(); alert("Saved!");
+        },
+
+        load(num) {
+          const h = hymnsData.hymns.find((i) => i.number === num);
+          if (!h) return;
+          currentId = num;
+          
+          activeTags = (hymnsData.tags || [])
+            .filter(t => t.items && t.items.includes(num))
+            .map(t => t.title);
+            
+          activeCommonTuneTitles = (hymnsData.common_tunes || [])
+            .filter(ct => ct.hymnNumbers && ct.hymnNumbers.includes(num))
+            .map(ct => ct.name);
+
+          activeSimilarHymnNums = (h.tune?.numbers || []);
+          currentEnglishData = h.english || {};
+
+          document.getElementById("hNum").value = h.number;
+          document.getElementById("hTitle").value = h.title;
+          document.getElementById("hDesc").value = h.description || "";
+          document.getElementById("hStanzas").value = (h.stanzas || []).map((s, i) => `${i + 1}. ${s.split("|").join("\n")}`).join("\n\n");
+          document.getElementById("hChorus").value = (h.chorus || []).join("\n\n").split("|").join("\n");
+          
+          const vS = h.solfas?.find(s => s.type === "verse") || { syllable: [], notes: [] };
+          const cS = h.solfas?.find(s => s.type === "chorus") || { syllable: [], notes: [] };
+          document.getElementById("sylV").value = vS.syllable.join("\n");
+          document.getElementById("notV").value = vS.notes.join("\n");
+          document.getElementById("sylC").value = cS.syllable.join("\n");
+          document.getElementById("notC").value = cS.notes.join("\n");
+
+          Tags.renderPills(); Tunes.renderPills(); SimilarTunes.renderPills();
+          this.update(); this.renderList(document.getElementById("search").value);
+        },
+
+        createNew() {
+          currentId = null; activeTags = []; activeCommonTuneTitles = []; activeSimilarHymnNums = []; currentEnglishData = {};
+          document.querySelectorAll("input, textarea").forEach((i) => (i.value = ""));
+          Tags.renderPills(); Tunes.renderPills(); SimilarTunes.renderPills();
+          this.update();
+        },
+
+        delete() {
+          if (confirm("Delete this?")) {
+            hymnsData.hymns = hymnsData.hymns.filter((h) => h.number !== currentId);
+            localStorage.setItem("hymns_pro_data", JSON.stringify(hymnsData));
+            this.renderList(); this.createNew();
+          }
+        },
+
+        renderList(q = "") {
+            const query = this.normalizeYoruba(q).trim().toLowerCase();
+
+            const filtered = hymnsData.hymns.filter((h) => {
+                if (!query) return true;
+                const searchTargets = [
+                    h.number.toString(),
+                    h.title || "",
+                    h.english?.title || "",
+                    ...(h.stanzas || []),
+                    ...(h.english?.stanzas || []),
+                    h.chorus?.[0] || "",
+                    h.english?.chorus?.[0] || ""
+                ];
+                return searchTargets.some(text =>
+                    this.normalizeYoruba(text).toLowerCase().includes(query)
+                );
+            });
+
+            const countEl = document.getElementById("hCount");
+            if (countEl) countEl.innerText = `${filtered.length} Hymns`;
+
+            document.getElementById("hymnList").innerHTML = filtered.map((h) => {
+                const isEnMode = (typeof listLang !== 'undefined' && listLang === 'EN');
+                const displayTitle = (isEnMode && h.english?.title) ? h.english.title : h.title;
+                
+                let chorusSnippet = "";
+                const targetChorus = (isEnMode && h.english?.chorus?.length) ? h.english.chorus : h.chorus;
+
+                if (targetChorus && targetChorus.length > 0) {
+                    const lines = targetChorus[0].split("|").map(line => line.trim());
+                    let rawText = lines.slice(0, 2).join(", ");
+                    if (rawText.length > 0) rawText = rawText.charAt(0).toUpperCase() + rawText.slice(1);
+                    const limit = 65;
+                    chorusSnippet = rawText.length > limit ? rawText.substring(0, limit) + "..." : rawText;
+                } else {
+                    chorusSnippet = displayTitle;
+                }
+
+                const ct = (hymnsData.common_tunes || []).find(tune => 
+                    tune.hymnNumbers && tune.hymnNumbers.includes(h.number)
+                );
+                
+                const simNums = h.tune?.numbers || [];
+                let tuneHtml = '';
+                
+                if (simNums.length > 0) {
+                    const names = simNums.map(n => {
+                        const target = hymnsData.hymns.find(hx => hx.number === n);
+                        return target ? `${target.title} (#${n})` : `Hymn ${n}`;
+                    }).join(", ");
+                    tuneHtml = `<span class="tune-name-label" style="color:#60a5fa; font-weight:600;">${names}</span>`;
+                } else if (ct) {
+                    tuneHtml = `<span class="tune-badge active-tune">${ct.name}</span>`;
+                } else {
+                    tuneHtml = `<span class="tune-badge">Unique</span>`;
+                }
+
+                return `
+              <div class="hymn-item ${currentId === h.number ? "active" : ""}" onclick="CMS.load(${h.number})">
+                <div class="h-number">${h.number}</div>
+                <div class="h-details">
+                  <span class="h-title">${displayTitle}</span>
+                  <span class="h-chorus">${chorusSnippet}</span>
+                  <div class="h-tune-info">
+                    <span style="font-weight:bold; color:#cbd5e1">Tune:</span> ${tuneHtml}
+                  </div>
+                </div>
+              </div>`;
+            }).join("");
+        },
+
+        copyJSON() {
+          const num = parseInt(document.getElementById("hNum").value);
+          const h = hymnsData.hymns.find((x) => x.number === num);
+          if (!h) return alert("Save first!");
+          navigator.clipboard.writeText(JSON.stringify(h, null, 2)).then(() => alert("JSON Copied!"));
+        },
+
+        importJSON(input) {
+          const file = input.files[0]; if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            try {
+              const imported = JSON.parse(e.target.result);
+              if (imported.hymns) {
+                hymnsData = imported;
+                localStorage.setItem("hymns_pro_data", JSON.stringify(hymnsData));
+                this.renderList(); alert(`Imported.`);
+              }
+            } catch (err) { alert("Invalid JSON."); }
+          };
+          reader.readAsText(file);
+        }
+      };
+
+      window.onload = () => CMS.init();
+    </script>
+</body>
+</html>

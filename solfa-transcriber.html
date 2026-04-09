@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hymns Pro | AI Solfa Transcriber (Fixed Repeat)</title>
+    <script src="https://unpkg.com/ml5@0.12.2/dist/ml5.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #059669;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #f1f5f9;
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 20px;
+        }
+
+        .pitch-display {
+            font-size: 80px;
+            font-weight: 950;
+            color: var(--primary);
+            margin: 10px 0;
+            line-height: 1;
+        }
+
+        .solfa-hint {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+            margin-bottom: 30px;
+            min-height: 30px;
+        }
+
+        .log-box {
+            background: #0f172a;
+            color: #38bdf8;
+            padding: 20px;
+            border-radius: 16px;
+            min-height: 120px;
+            text-align: left;
+            font-family: 'Fira Code', monospace;
+            font-size: 20px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            word-wrap: break-word;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            flex: 1;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-start { background: var(--primary); color: white; }
+        .btn-stop { background: #ef4444; color: white; }
+        .btn-clear { background: #e2e8f0; color: var(--text); }
+
+        .hint-text {
+            margin-top: 20px;
+            font-size: 12px;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="status" class="status-badge">System Offline</div>
+    
+    <div class="pitch-display" id="currentNote">-</div>
+    <div class="solfa-hint" id="solfaLabel">Waiting...</div>
+
+    <div class="log-box" id="transcriptionLog">Transcription: </div>
+
+    <div class="controls">
+        <button id="toggleBtn" class="btn-start" onclick="toggleApp()">Start AI</button>
+        <button class="btn-clear" onclick="clearLog()">Clear</button>
+    </div>
+
+    <p class="hint-text">
+        <b>Key C (Fixed)</b>: Play a note, pause briefly, then repeat.<br>
+        Silence resets the "Last Note" memory.
+    </p>
+</div>
+
+<script>
+    let pitch;
+    let audioContext;
+    let isListening = false;
+    let stream;
+
+    const notes = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const solfaMap = ['d', 'di', 'r', 'ri', 'm', 'f', 'fi', 's', 'si', 'l', 'li', 't'];
+
+    // ACCURACY & LOGIC STATE
+    let lastDetectedSolfa = "";
+    let lastLoggedSolfa = "";
+    let stabilityBuffer = 0;
+    let silenceCounter = 0;
+
+    const STABILITY_THRESHOLD = 3; // Frames required to confirm a note
+    const SILENCE_THRESHOLD = 5;   // Frames of silence to allow a repeat note
+
+    async function toggleApp() {
+        if (!isListening) {
+            if (!pitch) {
+                await initAI();
+            } else {
+                resumeListening();
+            }
+        } else {
+            stopListening();
+        }
+    }
+
+    async function initAI() {
+        document.getElementById('status').innerText = "Requesting Mic...";
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            document.getElementById('status').innerText = "Loading AI Model...";
+            const modelUrl = 'https://cdn.jsdelivr.net/gh/ml5js/ml5-data-and-models/models/pitch-detection/crepe/';
+            
+            pitch = ml5.pitchDetection(modelUrl, audioContext, stream, () => {
+                document.getElementById('status').innerText = "AI Online • Key C";
+                resumeListening();
+            });
+        } catch (err) {
+            document.getElementById('status').innerText = "Error: Mic Access Denied";
+            console.error(err);
+        }
+    }
+
+    function resumeListening() {
+        isListening = true;
+        const btn = document.getElementById('toggleBtn');
+        btn.innerText = "Stop AI";
+        btn.className = "btn-stop";
+        listenLoop();
+    }
+
+    function stopListening() {
+        isListening = false;
+        const btn = document.getElementById('toggleBtn');
+        btn.innerText = "Start AI";
+        btn.className = "btn-start";
+        document.getElementById('status').innerText = "System Paused";
+    }
+
+    function listenLoop() {
+        if (!isListening) return;
+
+        pitch.getPitch((err, frequency) => {
+            if (frequency && frequency > 50 && frequency < 2000) {
+                // WE HEAR A NOTE
+                silenceCounter = 0; // Reset silence
+
+                const midiNum = Math.round(12 * (Math.log(frequency / 440) / Math.log(2))) + 69;
+                const noteIndex = midiNum % 12;
+                const solfa = solfaMap[noteIndex];
+
+                // Stability Check (prevents jitter)
+                if (solfa === lastDetectedSolfa) {
+                    stabilityBuffer++;
+                } else {
+                    lastDetectedSolfa = solfa;
+                    stabilityBuffer = 0;
+                }
+
+                // If note is stable, check if it's new or a repeated note after silence
+                if (stabilityBuffer === STABILITY_THRESHOLD) {
+                    document.getElementById('currentNote').innerText = notes[noteIndex];
+                    document.getElementById('solfaLabel').innerText = `Solfa: ${solfa}`;
+                    
+                    if (solfa !== lastLoggedSolfa) {
+                        logNote(solfa);
+                    }
+                }
+            } else {
+                // SILENCE DETECTED
+                silenceCounter++;
+                
+                // If silence is long enough, reset memory to allow repeat notes
+                if (silenceCounter > SILENCE_THRESHOLD) {
+                    lastLoggedSolfa = ""; 
+                    lastDetectedSolfa = "";
+                    document.getElementById('currentNote').innerText = "-";
+                    document.getElementById('solfaLabel').innerText = "Listening...";
+                }
+            }
+            
+            if (isListening) setTimeout(listenLoop, 50);
+        });
+    }
+
+    function logNote(s) {
+        const log = document.getElementById('transcriptionLog');
+        log.innerText += ` ${s}`;
+        lastLoggedSolfa = s;
+    }
+
+    function clearLog() {
+        document.getElementById('transcriptionLog').innerText = "Transcription: ";
+        lastLoggedSolfa = "";
+        lastDetectedSolfa = "";
+        stabilityBuffer = 0;
+    }
+</script>
+
+</body>
+</html>

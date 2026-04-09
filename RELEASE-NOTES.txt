@@ -1,6 +1,9 @@
 https://www.cshymns.sogapps.com/hymnBook/hymns/English
 
 
+Today I noticed that looking at the Hymn book and the Common Tunes and Hymns under them, my solfa needed some correction. So I saved a backup of everything at that point - Before Meter Filter corrections
+Its Hymns-v3-before-Meter-Solfa-Correction (Has 865 hymns, all titles, not all lyrics and solfas yet)
+
 NB: The one/file without the version hyphen is the current one
 
 12:00 PM 4/1/2026

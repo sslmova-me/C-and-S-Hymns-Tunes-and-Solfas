@@ -1,11 +1,21 @@
 Music Tunes - CM, DCM, LM, DLM, SM, DSM and others like 3. 8s (3 LINES), 6. 6s. (6 LINES) etc - Page 6 in hymn book
 
+You’re in a hymn/poetry meter context, not musical beat meter.
+
+#### Chat with Gemini #######################################
+Show total number of tunes available, 
+total number of hymns already tagged to all tunes
+Compare section - I know specific number hymns that is supposed to be under each tune, I added but I can see that what I have is 122, but the system is showing me 120, is there a way I can paste the comma separated values of what I have and the system scans and fetches the missing ones out, so I can add them? Do you understand?
+#############################################################
+
+
+
 Familiar Hymns for the tunes
 
 304, 75, 115, 119, 288, 674, 437, 3, 255, 218, 244, 471      
 
 CM (Common Meter)
-Pattern: 8.6.8.6 (4 lines) 
+Pattern: 8.6.8.6 (4 lines) [Some songs might have 8 lines e.g 204, but it actually has 4 lines, but some lines were repeated. My solfa logic was detecting 8 lines]
 Ayọ baye Oluwa de  204 
 Bi agbọnrin ti n mi hẹlẹ 273
 Emi ba n’ẹgbẹrun ahọn 116
@@ -49,6 +59,7 @@ LM - 75
 DLM (Double Long Meter)
 Pattern: 8.8.8.8.8.8.8.8 (8 lines)
 Wakati adura didun 415
+234, 415
 
 
 SM (Short Meter)
@@ -64,4 +75,6 @@ SM - 43
 
 
 DSM - 8
+Doubled Short Meter (DSM) → repeats the SM pattern
+6.6.8.6.6.6.8.6
 160, 348, 239, 357, 211, 25, 411, 749

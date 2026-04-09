@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codes and Logics</title>
+  </head>
+  <body>
+    <script>
+      // used this to convert the list of the hymns to an array of object
+      // chatgpt
+      function convertStringToObject(inputString) {
+        const lines = inputString.split("\n"); // Splitting input by lines
+        const objectsArray = [];
+
+        lines.forEach((line) => {
+          const [number, sentence] = line.split(" - "); // Splitting each line by ' - '
+
+          if (number && sentence) {
+            const obj = {
+              number: parseInt(number.trim()), // Converting number to integer and removing extra spaces
+              sentence: sentence.trim(), // Removing extra spaces from the sentence
+            };
+            objectsArray.push(obj); // Pushing object into the array
+          }
+        });
+
+        return objectsArray;
+      }
+
+      // Example usage:
+      const inputString = `1 - Hello`;
+      // 2 - How are you?
+      // 3 - I'm doing great!`;
+      const arrayOfObjects = convertStringToObject(inputString);
+      console.log(arrayOfObjects);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Auto-Translate: Add English Titles to Sections | Hymn Explorer Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #475569;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            margin: 0;
+            padding: 24px;
+            min-height: 100vh;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header-card {
+            background: var(--card);
+            border-radius: 28px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            background: linear-gradient(135deg, #1e293b, #2d4a7c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 12px 20px;
+            flex: 1;
+            min-width: 120px;
+            border: 1px solid var(--border);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .action-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 24px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        .btn {
+            border: none;
+            padding: 14px 28px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        .preview-table {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-top: 20px;
+        }
+
+        .preview-header {
+            background: #f1f5f9;
+            padding: 14px 20px;
+            font-weight: 700;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-row {
+            padding: 12px 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+
+        .preview-row:last-child {
+            border-bottom: none;
+        }
+
+        .yoruba-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .english-preview {
+            color: var(--primary);
+            font-weight: 500;
+            background: #eff6ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .status-message {
+            padding: 16px 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid var(--success);
+        }
+
+        .status-warning {
+            background: #fed7aa;
+            color: #92400e;
+            border-left: 4px solid var(--warning);
+        }
+
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid var(--primary);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        hr {
+            margin: 24px 0;
+            border: none;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 16px; }
+            .preview-header, .preview-row { grid-template-columns: 1fr; gap: 8px; }
+            .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-card">
+        <h1>🌍 Automatic English Title Translator</h1>
+        <p>This tool will scan your existing hymn categories and add accurate English translations to the <code>titleEnglish</code> field.</p>
+        <div class="badge">⚡ AI-powered translation | Preserves all existing data</div>
+        <div class="stats" id="statsPanel">
+            <div class="stat">
+                <div class="stat-number" id="totalCategories">—</div>
+                <div class="stat-label">Total Categories</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="missingEnglish">—</div>
+                <div class="stat-label">Need Translation</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="alreadyHave">—</div>
+                <div class="stat-label">Already Have English</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-card">
+        <h3 style="margin-top: 0; margin-bottom: 12px;">📖 Translation Preview</h3>
+        <p style="margin-bottom: 20px; color: var(--text-muted);">Below is a preview of how Yoruba titles will be translated to English. Click the button below to apply all translations to your saved data.</p>
+        
+        <div id="previewContainer" style="max-height: 400px; overflow-y: auto;">
+            <!-- dynamic preview will load here -->
+            <div style="text-align: center; padding: 40px;">Loading your data...</div>
+        </div>
+
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; justify-content: space-between; align-items: center;">
+            <button class="btn btn-outline" id="refreshBtn">⟳ Refresh Preview</button>
+            <button class="btn btn-primary" id="applyTranslationsBtn">✨ Apply All English Translations ✨</button>
+        </div>
+
+        <div id="statusMessage"></div>
+    </div>
+
+    <div class="footer">
+        🔒 This tool only modifies the <strong>titleEnglish</strong> field of your sections. Your hymns, tags, tunes, and all other data remain untouched.<br>
+        💾 Changes are saved directly to localStorage. You can then export your updated data from the main app.
+    </div>
+</div>
+
+<script>
+    // ---------- TRANSLATION DICTIONARY (AI-Generated from Yoruba Hymn Categories) ----------
+    // Based on the actual Yoruba titles found in the user's JSON backup file.
+    // Each entry maps original Yoruba title → accurate English translation.
+    
+    const translationMap = new Map([
+        // Core morning / evening / weekly categories
+        ["Orin Owúrọ", "Morning Songs"],
+        ["Orin Alẹ", "Evening Songs"],
+        ["Orin Ọjọ Isinmi", "Sunday / Sabbath Songs"],
+        ["Orin Idariji Ẹsẹ", "Songs of Forgiveness of Sins"],
+        ["Orin Iyasi Mimọ", "Songs of Sanctification"],
+        ["Orin Ọpẹ", "Songs of Thanksgiving"],
+        ["Orin Iyin", "Songs of Praise"],
+        ["Orin Agbara Ẹmi Mimọ", "Songs of the Power of the Holy Spirit"],
+        ["Orin Ikore", "Harvest Songs"],
+        ["Orin Bibọ Jesu", "Songs of the Coming of Jesus"],
+        ["Orin Ibi Kristi", "Songs of the Birth of Christ (Christmas)"],
+        ["Orin Opin Ọdun", "End of Year Songs"],
+        ["Orin Ifihan", "Songs of Manifestation / Epiphany"],
+        ["Orin Ọdún Tuntun", "New Year Songs"],
+        ["Orin Irònúpiwàdà (Lenti)", "Songs of Repentance (Lent)"],
+        ["Orin Isinmi Ọpẹ", "Songs of Thanksgiving Rest"],
+        ["Orin Ọsẹ Ijiya Jesu", "Songs of Passion Week (Suffering of Jesus)"],
+        ["Orin Asalẹ Ajinde", "Eve of Resurrection Songs"],
+        ["Orin Ajinde Jesu", "Songs of Jesus' Resurrection"],
+        ["Orin Igoke Re Ọrun", "Songs of Ascension to Heaven"],
+        ["Orin Oke Ọrun", "Heavenly / Celestial Songs"],
+        ["Orin Pentikọsti", "Pentecost Songs"],
+        ["Orin Ọjọ Isinmi Funfun", "White Sunday Songs"],
+        ["Orin Ọjọ Mẹtalọkan", "Trinity Sunday Songs"],
+        ["Orin Ọrọ Ọlọrun", "Songs of the Word of God"],
+        ["Orin Adura", "Prayer Songs"],
+        ["Orin Igbagbọ", "Songs of Faith"],
+        ["Orin Aabo", "Songs of Protection"],
+        ["Orin Anu ati Ipese", "Songs of Mercy and Provision"],
+        ["Orin Iwosan", "Healing Songs"],
+        ["Orin Isẹgun", "Victory Songs"],
+        ["Orin Ifẹ si Ọlọrun", "Songs of Love for God"],
+        ["Orin Ifẹ si Ọmọ Ẹnikeji", "Songs of Love for Neighbor"],
+        ["Orin Iwa Mimọ", "Songs of Holy Living / Character"],
+        ["Orin Irin Ajo ati Ijagun", "Pilgrimage & Warfare Songs"],
+        ["Orin Isẹ Isin", "Ministry / Service Songs"],
+        ["Orin Ikilọ ati Ipe", "Warning & Invitation Songs"],
+        ["Orin Iribọmi", "Baptism Songs"],
+        ["Orin Imulọkanle", "Confirmation / Establishment Songs"],
+        ["Orin Ounjẹ Alẹ Oluwa (Idapọ Mimọ)", "Lord's Supper / Holy Communion Songs"],
+        ["Orin Igbeyawo", "Wedding Songs"],
+        ["Orin Isọmọ L’orukọ", "Naming / Child Dedication Songs"],
+        ["Orin Ọjọ Obi ati Ọmọde", "Parents & Children Day Songs"],
+        ["Orin Ifi Ipilẹ Lelẹ", "Foundation Laying Songs"],
+        ["Orin Isile", "House Dedication Songs"],
+        ["Orin Ijo Ọlọrun loke Ọrun", "Songs of the Heavenly Church"],
+        ["Orin Ajọdun", "Festival / Celebration Songs"],
+        ["Orin Ajọdun Maikẹli Mimọ", "St. Michael's Festival Songs"],
+        ["Orin Kérúbù ati Séráfù", "Cherubim & Seraphim Songs"],
+        ["Orin Isinku", "Funeral / Burial Songs"],
+        ["Orin Saaju Adura", "Pre-Prayer Songs"],
+        ["Orin Saaju Ore-Ọfẹ ati Ibukun", "Songs of Grace & Blessing"],
+        ["Orin Oniruru Igba ati Ore Ọlọrun", "Songs of Diverse Seasons & God's Favor"]
+    ]);
+
+    // Fallback intelligent translation for any title not in map (just in case)
+    function smartTranslate(yorubaTitle) {
+        // First check map
+        if (translationMap.has(yorubaTitle)) {
+            return translationMap.get(yorubaTitle);
+        }
+        
+        // Fallback: heuristic translations for common patterns
+        if (yorubaTitle.includes("Orin")) {
+            let base = yorubaTitle.replace(/^Orin\s*/, "").trim();
+            if (base === "Owúrọ") return "Morning Songs";
+            if (base === "Alẹ") return "Evening Songs";
+            if (base === "Ọjọ Isinmi") return "Sabbath Songs";
+            if (base === "Idariji Ẹsẹ") return "Forgiveness Songs";
+            if (base.includes("Iyasi")) return "Sanctification Songs";
+            if (base.includes("Ọpẹ")) return "Thanksgiving Songs";
+            if (base.includes("Iyin")) return "Praise Songs";
+            if (base.includes("Agbara")) return "Power Songs";
+            if (base.includes("Ikore")) return "Harvest Songs";
+            if (base.includes("Bibọ")) return "Advent Songs";
+            if (base.includes("Ibi Kristi")) return "Christmas Songs";
+            if (base.includes("Ajinde")) return "Resurrection Songs";
+            return `Songs of ${base}`;
+        }
+        return yorubaTitle; // fallback keep original
+    }
+
+    // Helper to load data from localStorage
+    function loadAppData() {
+        const raw = localStorage.getItem('hymns_pro_data');
+        if (!raw) {
+            return null;
+        }
+        try {
+            return JSON.parse(raw);
+        } catch(e) {
+            console.error("Failed to parse localStorage data", e);
+            return null;
+        }
+    }
+
+    // Save data back to localStorage
+    function saveAppData(data) {
+        localStorage.setItem('hymns_pro_data', JSON.stringify(data));
+    }
+
+    // Preview current sections and what English titles will be added
+    function renderPreview() {
+        const data = loadAppData();
+        if (!data) {
+            document.getElementById('previewContainer').innerHTML = `
+                <div class="status-warning" style="padding: 20px; text-align: center;">
+                    ⚠️ No data found in localStorage. Please ensure you have imported your JSON backup or have existing hymn data.
+                </div>`;
+            document.getElementById('totalCategories').innerText = '0';
+            document.getElementById('missingEnglish').innerText = '0';
+            document.getElementById('alreadyHave').innerText = '0';
+            return;
+        }
+        
+        const sections = data.sections || [];
+        const total = sections.length;
+        let missingCount = 0;
+        let haveCount = 0;
+        
+        // Build preview rows
+        let previewHtml = `<div class="preview-table">
+            <div class="preview-header">
+                <span>🇳🇬 Yoruba Title (Original)</span>
+                <span>🇬🇧 English Translation (to be added)</span>
+            </div>`;
+        
+        sections.forEach(section => {
+            const yoruba = section.title || "Unnamed";
+            const currentEnglish = section.titleEnglish || "";
+            const needsTranslation = !currentEnglish || currentEnglish.trim() === "";
+            const englishToAdd = smartTranslate(yoruba);
+            
+            if (needsTranslation) missingCount++;
+            else haveCount++;
+            
+            const statusBadge = needsTranslation 
+                ? `<span class="english-preview" style="background:#e0f2fe;">✨ ${escapeHtml(englishToAdd)}</span>`
+                : `<span style="color:#10b981;">✓ ${escapeHtml(currentEnglish)}</span>`;
+            
+            previewHtml += `
+                <div class="preview-row">
+                    <div class="yoruba-title">📖 ${escapeHtml(yoruba)}</div>
+                    <div>${statusBadge}</div>
+                </div>
+            `;
+        });
+        
+        previewHtml += `</div>`;
+        if (total === 0) {
+            previewHtml = `<div class="status-info" style="padding: 24px; text-align: center;">📭 No categories/sections found in your data. Add some sections first.</div>`;
+        }
+        
+        document.getElementById('previewContainer').innerHTML = previewHtml;
+        document.getElementById('totalCategories').innerText = total;
+        document.getElementById('missingEnglish').innerText = missingCount;
+        document.getElementById('alreadyHave').innerText = haveCount;
+        
+        // store metadata for apply function
+        window._previewStats = { total, missingCount, haveCount };
+    }
+    
+    // Escape HTML to avoid injection
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // Apply translations to all sections that have empty titleEnglish
+    function applyTranslations() {
+        const data = loadAppData();
+        if (!data) {
+            showStatus('error', '❌ No data found in localStorage. Please import your hymn data first.', 'warning');
+            return false;
+        }
+        
+        let sections = data.sections || [];
+        let updatedCount = 0;
+        let skippedCount = 0;
+        
+        const updatedSections = sections.map(section => {
+            const yoruba = section.title || "";
+            const currentEnglish = section.titleEnglish || "";
+            const needsUpdate = !currentEnglish || currentEnglish.trim() === "";
+            
+            if (needsUpdate && yoruba) {
+                const newEnglish = smartTranslate(yoruba);
+                if (newEnglish && newEnglish !== yoruba) {
+                    updatedCount++;
+                    return { ...section, titleEnglish: newEnglish };
+                } else if (!newEnglish && yoruba) {
+                    // fallback if translation failed
+                    skippedCount++;
+                    return section;
+                }
+            } else {
+                if (currentEnglish && currentEnglish.trim() !== "") skippedCount++;
+                else skippedCount++;
+            }
+            return section;
+        });
+        
+        // Update data
+        data.sections = updatedSections;
+        saveAppData(data);
+        
+        // Show success message
+        showStatus('success', `✅ Successfully updated ${updatedCount} category/categories with English titles! ${skippedCount} categories already had English or were skipped.`, 'success');
+        
+        // Re-render preview to reflect changes
+        renderPreview();
+        
+        // Also update stats on page
+        return true;
+    }
+    
+    function showStatus(id, message, type = 'info') {
+        const container = document.getElementById('statusMessage');
+        let bgClass = 'status-info';
+        let icon = 'ℹ️';
+        if (type === 'success') {
+            bgClass = 'status-success';
+            icon = '🎉';
+        } else if (type === 'warning') {
+            bgClass = 'status-warning';
+            icon = '⚠️';
+        }
+        
+        container.innerHTML = `
+            <div class="status-message ${bgClass}" style="display: flex; align-items: center; gap: 12px;">
+                <span style="font-size: 1.4rem;">${icon}</span>
+                <span>${escapeHtml(message)}</span>
+            </div>
+        `;
+        
+        // Auto-scroll to message
+        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        
+        // Clear after 6 seconds for success only (keep persistent for others)
+        if (type === 'success') {
+            setTimeout(() => {
+                if (document.getElementById('statusMessage')) {
+                    const msgDiv = container.querySelector('.status-message');
+                    if (msgDiv) {
+                        msgDiv.style.opacity = '0.8';
+                        setTimeout(() => {
+                            if (container.innerHTML.includes('Successfully updated')) {
+                                container.innerHTML = '';
+                            }
+                        }, 3000);
+                    }
+                }
+            }, 5000);
+        }
+    }
+    
+    // Check for existing data and show informative messages
+    function initialCheck() {
+        const data = loadAppData();
+        if (!data) {
+            showStatus('noData', '📦 No hymn data found in localStorage. Please import your JSON backup (hymns_pro_backup_*.json) using your main app first, then return to this page.', 'warning');
+            document.getElementById('applyTranslationsBtn').disabled = false; // still allow but will show error
+            renderPreview(); // will show empty preview
+        } else {
+            const sections = data.sections || [];
+            const needTranslate = sections.filter(s => !s.titleEnglish || s.titleEnglish.trim() === "").length;
+            if (needTranslate === 0) {
+                showStatus('alreadyDone', '✨ All your categories already have English titles! No translation needed.', 'success');
+            } else {
+                showStatus('ready', `📝 Found ${needTranslate} category/categories needing English translation. Click the button below to add them automatically.`, 'info');
+            }
+            renderPreview();
+        }
+    }
+    
+    // Event listeners and init
+    document.addEventListener('DOMContentLoaded', () => {
+        initialCheck();
+        
+        const applyBtn = document.getElementById('applyTranslationsBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        
+        applyBtn.addEventListener('click', () => {
+            const data = loadAppData();
+            if (!data) {
+                showStatus('error', '❌ Cannot apply: No hymn data in localStorage. Please import your backup first.', 'warning');
+                return;
+            }
+            const sections = data.sections || [];
+            const needTranslate = sections.filter(s => !s.titleEnglish || s.titleEnglish.trim() === "").length;
+            if (needTranslate === 0) {
+                showStatus('already', '✓ All categories already have English titles. Nothing to update.', 'success');
+                return;
+            }
+            // Confirm with user before overwriting
+            if (confirm(`⚠️ This will add English titles to ${needTranslate} category/categories. Existing English titles will be preserved if they already exist. Continue?`)) {
+                applyTranslations();
+            }
+        });
+        
+        refreshBtn.addEventListener('click', () => {
+            renderPreview();
+            showStatus('refresh', '🔄 Preview refreshed. Data reloaded from localStorage.', 'info');
+            setTimeout(() => {
+                const msgDiv = document.getElementById('statusMessage');
+                if (msgDiv && msgDiv.innerHTML.includes('refreshed')) {
+                    setTimeout(() => { if(msgDiv) msgDiv.innerHTML = ''; }, 2000);
+                }
+            }, 2000);
+        });
+    });
+    
+    // Expose helper to console for debugging
+    window.__translationDebug = { translationMap, smartTranslate, loadAppData };
+</script>
+</body>
+</html>
