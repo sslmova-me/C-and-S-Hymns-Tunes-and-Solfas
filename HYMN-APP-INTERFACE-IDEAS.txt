@@ -4,6 +4,72 @@ Hymns Common Tunes
 Explore Hymn Tags
 Settings
 
+6:04 AM 4/15/2026
+Things to fix
+On the Hymns list, for hymns that don't have chorus, don't show any chorus for them or repeat their title under them
+
+In the interleaved mappings, make sure the translations are effected, let english translation be mapped with english if available, then yoruba to yoruba. only show yoruba if english is not yet available
+
+3:27 AM 4/10/2026
+The v10 had all features, but the css was looking ugly somehow...finally we were able to fix the look along with the feature updates we wanted but one of the things that made the look nicer is that without external font reference, the font applied locally looks beautiful like 80% overall, 
+But when inter (the online font is applied), only some parts really look beautiful
+
+In the last working version...this might be v11 later
+  <!-- intentionally will have to comment this reference out, I like the font better on local -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet">
+    
+    
+
+
+This code is not working as expected
+filter: brightness(0) invert(1); /* Forces icon white */ it did not work...remove it
+
+.modal-header-left .modal-title {
+            font-size: 16px !important;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .modal-header span:last-child {
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            opacity: 0.8;
+            transition: opacity 0.2s;
+            padding: 8px;
+            margin: -8px;
+        }
+..update it
+
+
+Still, I'm still experiencing the double commas in the display of the chorus
+
+
+For the Tags Library autotyping animation, It should get its list from current tags in the database, but if there are not tags already, it should have some list if will fallback on 
+
+On the common tunes Section, on the major screen
+I want to add a feature where I can search type in a hymn number, or title english or yoruba and it searches for the particular tune where it is.
+How should we do this? I am thinking we should have a music icon beside the search input with the text 'find' when its clicked it opens a modal where user can type an hymn number title (english or yoruba) and then they can click find and it brings a result of if the hymn is already part of a tune/tunes or not
+
+Do you understand all of this?
+
+
+
+
+
+(I added the custom codes I added myself, I had to keep them here because I was just instructing and it was giving me the full code pivot on the old progress)...make it aware so it will add it in the next query
+
+9:49 AM 4/9/2026
+The chorus under the title in the hymns list is showing double commas (I know the logic is separating the lines by commas, but it should make sure we don't have double commas)
+
+Also for the dual-storage thing
+Because the user-end app will not be always where the admin-end app will be, It is the admin-end app that directly manages the 'hymns_pro_data', So I want us to have a feature to Import App Factory Settings. This now asks for a json file, it uploads it and now create 'hymns_pro_data' in the user's phone localStorage. So when the app is first launched, it will check if the 'hymns_pro_data' is already available, if its not, it notifies the user to go to the settings to Initialize/activate the app, then the system allows them to import the data 
+
+Hide chorus text for those that don't have chorus
+Check the notes I put on whatsapp too
+
+
+
 
 12:28 PM 4/8/2026
 Chatting with Deep Seek, the continuation is in the chat 'C&S Tunes and Solfa App - User chat 2 (1 continuation)'
@@ -176,8 +242,26 @@ Please remember, moving forward don't remove/ommit any code, just update where n
 
 
 
+#####################
 
+.suggested-badge {
+            background: #e0e7ff;
+            color: var(--color-primary);
+            padding: 2px 8px;
+            border-radius: 16px;
+            font-size:11px;
+            font-weight: 700;
+        }
 
+        @media(max-width: 400px){
+                .suggested-badge {
+                background: #e0e7ff;
+                color: var(--color-primary);
+                padding: 2px 6px;
+                border-radius: 16px;
+                font-size:7px;
+            }
 
-
+        }
+@media(max-width: 400px){.common-tune-header-left { display: block;}}
 
