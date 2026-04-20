@@ -6,8 +6,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>C & S Hymns - Tunes & Solfas</title>
-    <!-- Local font reference commented out for system font fallback -->
-    <!-- <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800;14..32,900&display=swap" rel="stylesheet"> -->
     <style>
         /* ===== V9 STYLES (EXACT) WITH MINIMAL ADDITIONS FOR NEW FEATURES ===== */
         * {
@@ -1442,6 +1440,7 @@
             box-shadow: var(--shadow-md);
             flex: 1;
             overflow-y: auto;
+            padding-bottom: 80px; /* ADDED: extra bottom spacing to avoid bottom bar overlap */
         }
 
         /* Sticky Chorus */
@@ -2645,6 +2644,7 @@
                         <button class="filter-chip active" data-sort="hymns" onclick="window.CommonTunes.setSort('hymns')">Most Hymns</button>
                         <button class="filter-chip" data-sort="az" onclick="window.CommonTunes.setSort('az')">A-Z</button>
                         <button class="filter-chip" data-sort="master" onclick="window.CommonTunes.setFilter('master')">Master Hymn</button>
+                        <button class="filter-chip" data-sort="nomaster" onclick="window.CommonTunes.setFilter('nomaster')">No Master Hymn</button>
                     </div>
                 </div>
             </div>
@@ -3138,7 +3138,7 @@
 </div>
 
 <script>
-    // ========== ALL ORIGINAL JAVASCRIPT CODE REMAINS BELOW - KEPT INTACT ==========
+    // ========== ALL ORIGINAL JAVASCRIPT CODE REMAINS BELOW - KEPT INTACT EXCEPT FOR MODIFICATIONS ==========
     // ========== DATA LAYER ==========
     let hymnsData = { hymns: [], tags: [], common_tunes: [], sections: [] };
     let currentViewerHymn = null;
@@ -3167,6 +3167,28 @@
         let result = selected.join(', ');
         result = result.replace(/,,/g, ',').replace(/,\s*,/g, ',');
         return result;
+    }
+
+    // ========== NEW: Normalization for smarter search ==========
+    function normalizeSearchString(str) {
+        if (!str) return '';
+        // Convert to string, lowercase, remove diacritics (accents) and punctuation like apostrophes, commas, quotes, etc.
+        let s = str.toString().toLowerCase();
+        // Remove diacritics: simple mapping for common accented characters
+        s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        // Remove punctuation: apostrophes, commas, quotes, periods, etc. Keep letters, numbers, spaces.
+        s = s.replace(/[.,'"]/g, '');
+        // Also remove other common punctuation
+        s = s.replace(/[^\w\s]/g, '');
+        return s;
+    }
+
+    // Updated matchesSearch using normalization
+    function matchesSearch(text, searchQuery) {
+        if (!searchQuery) return true;
+        const normalizedText = normalizeSearchString(text);
+        const normalizedQuery = normalizeSearchString(searchQuery);
+        return normalizedText.includes(normalizedQuery);
     }
 
     // Load data from localStorage
@@ -3211,6 +3233,14 @@
             if(!hymnsData.metadata) hymnsData.metadata = { syncHistory: [] };
             if(!hymnsData.favoriteHymns) hymnsData.favoriteHymns = [];
             favoriteHymns = hymnsData.favoriteHymns || [];
+        }
+        
+        // Load saved language preference
+        const savedLang = localStorage.getItem("appLanguage");
+        if (savedLang && (savedLang === 'YO' || savedLang === 'EN')) {
+            appLanguage = savedLang;
+        } else {
+            appLanguage = 'YO'; // default
         }
     }
 
@@ -3265,14 +3295,6 @@
         if (hasSolfaData(hymn)) return 0;
         if (hasCommonTune(hymn)) return 1;
         return 2;
-    }
-
-    // Normalized search helper - applies to all searches
-    function matchesSearch(text, searchQuery) {
-        if (!searchQuery) return true;
-        const normalizedText = normalizeYoruba(text);
-        const normalizedQuery = normalizeYoruba(searchQuery);
-        return normalizedText.includes(normalizedQuery);
     }
 
     // Translation helper
@@ -3415,6 +3437,7 @@
     // ========== COMMON TUNES SCREEN ==========
     let commonTunesSort = 'hymns'; // Default to 'Most Hymns'
     let commonTunesFilterMaster = false; // Toggle for master hymn filter
+    let commonTunesFilterNoMaster = false; // NEW: toggle for no master hymn filter
     
     const CommonTunes = {
         render() {
@@ -3428,6 +3451,10 @@
             // Apply master filter if active
             if (commonTunesFilterMaster) {
                 tunes = tunes.filter(t => t.masterFavorite);
+            }
+            // NEW: Apply no master filter if active
+            if (commonTunesFilterNoMaster) {
+                tunes = tunes.filter(t => !t.masterFavorite && (!t.favorites || t.favorites.length === 0));
             }
             
             // Apply sort
@@ -3482,7 +3509,8 @@
         
         setSort(sort) {
             commonTunesSort = sort;
-            commonTunesFilterMaster = false; // Turn off filter when sorting
+            commonTunesFilterMaster = false;
+            commonTunesFilterNoMaster = false; // reset other filters
             document.querySelectorAll('#tunesFilterChips .filter-chip').forEach(chip => {
                 chip.classList.remove('active');
                 if (chip.getAttribute('data-sort') === sort) {
@@ -3495,15 +3523,32 @@
         setFilter(filter) {
             if (filter === 'master') {
                 commonTunesFilterMaster = !commonTunesFilterMaster;
+                commonTunesFilterNoMaster = false; // turn off the other
                 // Toggle active class on master chip
                 const masterChip = document.querySelector('#tunesFilterChips .filter-chip[data-sort="master"]');
                 if (masterChip) {
                     masterChip.classList.toggle('active', commonTunesFilterMaster);
                 }
                 // Deactivate other chips visually
-                document.querySelectorAll('#tunesFilterChips .filter-chip[data-sort="az"], #tunesFilterChips .filter-chip[data-sort="hymns"]').forEach(chip => {
+                document.querySelectorAll('#tunesFilterChips .filter-chip[data-sort="az"], #tunesFilterChips .filter-chip[data-sort="hymns"], #tunesFilterChips .filter-chip[data-sort="nomaster"]').forEach(chip => {
                     chip.classList.remove('active');
                 });
+                if (commonTunesFilterMaster) {
+                    document.querySelector('#tunesFilterChips .filter-chip[data-sort="master"]').classList.add('active');
+                }
+            } else if (filter === 'nomaster') {
+                commonTunesFilterNoMaster = !commonTunesFilterNoMaster;
+                commonTunesFilterMaster = false;
+                const noMasterChip = document.querySelector('#tunesFilterChips .filter-chip[data-sort="nomaster"]');
+                if (noMasterChip) {
+                    noMasterChip.classList.toggle('active', commonTunesFilterNoMaster);
+                }
+                document.querySelectorAll('#tunesFilterChips .filter-chip[data-sort="az"], #tunesFilterChips .filter-chip[data-sort="hymns"], #tunesFilterChips .filter-chip[data-sort="master"]').forEach(chip => {
+                    chip.classList.remove('active');
+                });
+                if (commonTunesFilterNoMaster) {
+                    document.querySelector('#tunesFilterChips .filter-chip[data-sort="nomaster"]').classList.add('active');
+                }
             }
             this.render();
         },
@@ -4069,6 +4114,7 @@
         },
         setLanguage(lang) {
             appLanguage = lang;
+            localStorage.setItem("appLanguage", lang); // save preference
             this.updateSettingsUI();
             document.querySelectorAll('#listLangYO, #viewerLangYO, #sectionsLangYO').forEach(btn => {
                 if (btn) btn.classList.toggle('active', lang === 'YO');
@@ -4156,6 +4202,7 @@
     const HymnList = {
         setLang(lang) {
             appLanguage = lang;
+            localStorage.setItem("appLanguage", lang);
             App.updateSettingsUI();
             document.getElementById('listLangYO').classList.toggle('active', lang === 'YO');
             document.getElementById('listLangEN').classList.toggle('active', lang === 'EN');
@@ -4243,7 +4290,8 @@
                 if (chorus && chorus.length > 0) {
                     chorusSnippet = formatChorusSnippet(chorus, 2);
                     if (chorusSnippet.length > 70) chorusSnippet = chorusSnippet.substring(0, 70) + "...";
-                } else chorusSnippet = displayTitle;
+                }
+                // Removed else chorusSnippet = displayTitle; - now no chorus snippet when no chorus
                 
                 const ct = getHymnCommonTunes(h)[0];
                 const simNums = h.tune?.numbers || [];
@@ -4310,6 +4358,7 @@
     const SectionsScreen = {
         setLang(lang) {
             appLanguage = lang;
+            localStorage.setItem("appLanguage", lang);
             App.updateSettingsUI();
             document.getElementById('sectionsLangYO').classList.toggle('active', lang === 'YO');
             document.getElementById('sectionsLangEN').classList.toggle('active', lang === 'EN');
@@ -4484,6 +4533,7 @@
         
         setLang(lang) {
             appLanguage = lang;
+            localStorage.setItem("appLanguage", lang);
             App.updateSettingsUI();
             document.getElementById('listLangYO').classList.toggle('active', lang === 'YO');
             document.getElementById('listLangEN').classList.toggle('active', lang === 'EN');
@@ -4645,8 +4695,11 @@
             const masterHymn = currentCommonTuneData.currentHymn;
             const currentHymn = currentViewerHymn;
             
-            const vS = masterHymn.solfas?.find(s => s.type === "verse") || { syllable: [], notes: [] };
-            const cS = masterHymn.solfas?.find(s => s.type === "chorus") || { syllable: [], notes: [] };
+            // Use language-aware solfa syllables for master hymn
+            const vSyllables = getHymnVerseSolfaSyllables(masterHymn);
+            const vNotes = masterHymn.solfas?.find(s => s.type === "verse")?.notes || [];
+            const cSyllables = getHymnChorusSolfaSyllables(masterHymn);
+            const cNotes = masterHymn.solfas?.find(s => s.type === "chorus")?.notes || [];
             
             const currentStanzas = getHymnStanzas(currentHymn);
             const firstVerseLines = currentStanzas.length ? currentStanzas[0].split("|").map(line => escapeHtml(line.trim())).filter(l => l) : [];
@@ -4657,23 +4710,23 @@
                         <div style="margin-bottom:20px;">
                             <label style="font-weight:800; font-size:11px; color:var(--color-primary); text-transform:uppercase; letter-spacing:1px;">Verse Solfa (Master Hymn)</label>
                             <div style="margin-top:10px;">`;
-            const maxVerseLines = Math.max(firstVerseLines.length, vS.syllable.length);
+            const maxVerseLines = Math.max(firstVerseLines.length, vSyllables.length);
             for (let i = 0; i < maxVerseLines; i++) {
                 const lyric = i < firstVerseLines.length ? firstVerseLines[i] : null;
-                const syllable = i < vS.syllable.length ? vS.syllable[i] : null;
-                const note = i < vS.notes.length ? vS.notes[i] : null;
+                const syllable = i < vSyllables.length ? vSyllables[i] : null;
+                const note = i < vNotes.length ? vNotes[i] : null;
                 if (lyric) solfaHtml += `<div style="margin-bottom:8px; padding:8px 12px; background:#f0f9ff; border-radius:var(--radius-sm); border-left:3px solid var(--color-primary);">${lyric}</div>`;
                 if (syllable || note) solfaHtml += `<div style="margin-bottom:14px; padding:10px; background:var(--bg-light); border-radius:var(--radius-md);">${syllable ? `<div style="font-size:12px; margin-bottom:6px; color:var(--text-primary);">${escapeHtml(syllable)}</div>` : ''}${note ? `<div style="font-family:monospace; font-weight:800; color:var(--color-primary); font-size:13px; letter-spacing:1px;">${escapeHtml(note)}</div>` : ''}</div>`;
             }
             solfaHtml += `</div></div>`;
             
-            if (cS.syllable && cS.syllable.length > 0) {
+            if (cSyllables && cSyllables.length > 0) {
                 solfaHtml += `<div><label style="font-weight:800; font-size:11px; color:var(--color-success); text-transform:uppercase; letter-spacing:1px;">Chorus Solfa (Master Hymn)</label><div style="margin-top:10px;">`;
-                const maxChorusLines = Math.max(chorusLines.length, cS.syllable.length);
+                const maxChorusLines = Math.max(chorusLines.length, cSyllables.length);
                 for (let i = 0; i < maxChorusLines; i++) {
                     const lyric = i < chorusLines.length ? chorusLines[i] : null;
-                    const syllable = i < cS.syllable.length ? cS.syllable[i] : null;
-                    const note = i < cS.notes.length ? cS.notes[i] : null;
+                    const syllable = i < cSyllables.length ? cSyllables[i] : null;
+                    const note = i < cNotes.length ? cNotes[i] : null;
                     if (lyric) solfaHtml += `<div style="margin-bottom:8px; padding:8px 12px; background:#f0f9ff; border-radius:var(--radius-sm); border-left:3px solid var(--color-success);">${lyric}</div>`;
                     if (syllable || note) solfaHtml += `<div style="margin-bottom:14px; padding:10px; background:var(--bg-light); border-radius:var(--radius-md);">${syllable ? `<div style="font-size:12px; margin-bottom:6px; font-style:italic; color:var(--text-primary);">${escapeHtml(syllable)}</div>` : ''}${note ? `<div style="font-family:monospace; font-weight:800; color:var(--color-success); font-size:13px; letter-spacing:1px;">${escapeHtml(note)}</div>` : ''}</div>`;
                 }
@@ -5138,7 +5191,7 @@
                 if (chorus && chorus.length > 0) {
                     chorusSnippet = formatChorusSnippet(chorus, 2);
                     if (chorusSnippet.length > 70) chorusSnippet = chorusSnippet.substring(0, 70) + "...";
-                } else chorusSnippet = displayTitle;
+                }
                 
                 const ct = getHymnCommonTunes(h)[0];
                 const simNums = h.tune?.numbers || [];
@@ -5434,6 +5487,15 @@
 
     // Initialize
     loadData();
+    
+    // Apply saved language to UI after load
+    App.updateSettingsUI();
+    document.getElementById('listLangYO').classList.toggle('active', appLanguage === 'YO');
+    document.getElementById('listLangEN').classList.toggle('active', appLanguage === 'EN');
+    document.getElementById('viewerLangYO').classList.toggle('active', appLanguage === 'YO');
+    document.getElementById('viewerLangEN').classList.toggle('active', appLanguage === 'EN');
+    document.getElementById('sectionsLangYO').classList.toggle('active', appLanguage === 'YO');
+    document.getElementById('sectionsLangEN').classList.toggle('active', appLanguage === 'EN');
     
     // Expose globally
     window.App = App;
